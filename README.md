@@ -6,7 +6,11 @@ teacher, than by copying the teacher? This project tests that claim from
 (Prabhakar, Pan and Ankisettipalli, 2026), then checks whether better ranking
 gives better RAG answers.
 
-Status: setting up. There are no results yet.
+Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
+authors' own script agrees with ours. Training runs are next. New to the topic? Start with the
+guide.
+
+![Paper and our scores](figures/day1_paper_vs_ours.png)
 
 ## First check: reproduce the paper's published scores
 

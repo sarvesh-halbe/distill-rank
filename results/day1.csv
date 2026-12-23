@@ -1,0 +1,16 @@
+model,test,source,ndcg6
+base-1b,validation,paper,0.6972
+base-1b,validation,ours,0.6982
+paper-1b,validation,paper,0.7624
+paper-1b,validation,ours,0.7627
+base-1b,mair11,paper,0.7119
+base-1b,mair11,ours,0.8949
+paper-1b,mair11,paper,0.7670
+paper-1b,mair11,ours,0.9189
+zerank-2,validation,paper,0.7222
+zerank-2,validation,ours,0.7483
+zerank-2-doc,validation,ours,0.7552
+zerank-2,mair11,ours,0.8682
+zerank-2-doc,mair11,ours,0.9623
+zerank-2,litsearch,ours,0.5460
+zerank-2-doc,litsearch,ours,1.0000
