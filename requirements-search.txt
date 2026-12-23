@@ -1,0 +1,5 @@
+# For scripts/prepare_top100.py only. Also needs Java 21, for example:
+#   pip install install-jdk && python -c "import jdk; print(jdk.install('21'))"
+#   export JAVA_HOME=<the printed folder>
+pyserini==2.5.0
+datasets
