@@ -1,0 +1,11 @@
+# Install torch first, from the CUDA 12.8 index (the RTX 50 series needs it):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# transformers is pinned to the version in the paper's release.
+transformers==5.1.0
+datasets==4.5.0
+huggingface_hub==1.4.1
+tokenizers==0.22.2
+safetensors==0.7.0
+accelerate==1.12.0
+numpy
+pytest
