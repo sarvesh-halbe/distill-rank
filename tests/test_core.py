@@ -8,7 +8,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from distillrank.metrics import bootstrap_ci, mrr_at_k, ndcg_at_k, paired_ci, rank_order
 from distillrank.optim import HostAdamW
-from distillrank.scorers import TeacherScorer, length_batches
+from distillrank.scorers import QwenScorer, TeacherScorer, length_batches
 
 
 def test_ndcg_by_hand():
@@ -107,3 +107,24 @@ def test_truncation_modes():
     fixed = make_teacher("doc").encode_one("cook rice", doc)
     assert len(paper) == len(fixed) == 40
     assert paper[-1] != ord("#") and fixed[-1] == ord("#")
+
+
+def test_qwen_matches_full_logits():
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+
+    class Tok(CharTokenizer):
+        def __call__(self, texts, add_special_tokens=True):
+            return {"input_ids": [[ord(c) for c in t] for t in texts]}
+
+    torch.manual_seed(0)
+    config = Qwen3Config(vocab_size=128, hidden_size=32, intermediate_size=64, head_dim=8,
+                         num_hidden_layers=2, num_attention_heads=4, num_key_value_heads=2)
+    scorer = QwenScorer.__new__(QwenScorer)
+    scorer.tok = Tok()
+    scorer.setup(Qwen3ForCausalLM(config), "cpu", 400)
+    queries, docs = ["cook rice"] * 2, ["boil water", "x" * 500]
+    encoded = scorer.encode(queries, docs)
+    assert len(encoded[1]) == 400 and encoded[1][-len(scorer.tail):] == scorer.tail
+    for ids, got in zip(encoded, scorer.score(queries, docs)):
+        want = scorer.model(input_ids=torch.tensor([ids])).logits[0, -1]
+        assert got == pytest.approx((want[ord("y")] - want[ord("n")]).item(), abs=1e-4)

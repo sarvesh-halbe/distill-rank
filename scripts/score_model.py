@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from distillrank.data import build_hard_mair, full_query, load_jsonl, load_mair
 from distillrank.metrics import bootstrap_ci, mrr_at_k, ndcg_at_k, rank_order
-from distillrank.scorers import StudentScorer, TeacherScorer
+from distillrank.scorers import QwenScorer, StudentScorer, TeacherScorer
 
 
 PAPER_SETS = ["validation", "mair11"]
@@ -76,7 +76,7 @@ def summarize(rows, scores):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", choices=["student", "teacher"], required=True)
+    ap.add_argument("--kind", choices=["student", "teacher", "qwen"], required=True)
     ap.add_argument("--model", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--truncation", choices=["paper", "doc"], default="paper")
@@ -99,8 +99,10 @@ def main():
         if any(report.get(k) != v for k, v in setup.items()):
             raise SystemExit(f"{path} was made with other settings, use another --name")
     sets = {name: load_set(name, args.data) for name in args.sets}
-    scorer = (StudentScorer(args.model) if args.kind == "student"
-              else TeacherScorer(args.model, truncation=args.truncation))
+    if args.kind == "teacher":
+        scorer = TeacherScorer(args.model, truncation=args.truncation)
+    else:
+        scorer = {"student": StudentScorer, "qwen": QwenScorer}[args.kind](args.model)
     for name, rows in sets.items():
         rows = rows[: args.limit] if args.limit else rows
         queries = [full_query(r) for r in rows for _ in r["candidates"]]

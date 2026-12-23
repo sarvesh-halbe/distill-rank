@@ -122,3 +122,43 @@ class TeacherScorer(Scorer):
         last = inputs["attention_mask"].sum(1) - 1
         rows = torch.arange(hidden.size(0), device=hidden.device)
         return self.model.lm_head(hidden[rows, last])[:, self.yes].float() / 5.0
+
+
+class QwenScorer(Scorer):
+    """Qwen3-Reranker, with the prompt from its model card.
+
+    The score is logit("yes") - logit("no"). It ranks passages in the same
+    order as the model card's probability of "yes", with fewer rounded ties.
+    """
+    prefix = ("<|im_start|>system\nJudge whether the Document meets the requirements based on "
+              "the Query and the Instruct provided. Note that the answer can only be \"yes\" or "
+              "\"no\".<|im_end|>\n<|im_start|>user\n")
+    suffix = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    task = "Given a web search query, retrieve relevant passages that answer the query"
+
+    def __init__(self, name, device="cuda", dtype=torch.bfloat16, max_len=512):
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self.tok = AutoTokenizer.from_pretrained(name)
+        self.setup(AutoModelForCausalLM.from_pretrained(name, dtype=dtype), device, max_len)
+
+    def setup(self, model, device, max_len):
+        self.device, self.max_len = device, max_len
+        self.model = model.to(device).eval()
+        self.head = self.tok.encode(self.prefix, add_special_tokens=False)
+        self.tail = self.tok.encode(self.suffix, add_special_tokens=False)
+        self.answers = [self.tok.encode(w, add_special_tokens=False)[0] for w in ("yes", "no")]
+
+    def encode(self, queries, docs):
+        room = self.max_len - len(self.head) - len(self.tail)
+        texts = [f"<Instruct>: {self.task}\n<Query>: {q}\n<Document>: {d}"
+                 for q, d in zip(queries, docs)]
+        return [self.head + ids[:room] + self.tail
+                for ids in self.tok(texts, add_special_tokens=False)["input_ids"]]
+
+    def logits(self, inputs):
+        hidden = self.model.model(**inputs, use_cache=False).last_hidden_state
+        last = inputs["attention_mask"].sum(1) - 1
+        rows = torch.arange(hidden.size(0), device=hidden.device)
+        both = self.model.lm_head(hidden[rows, last])[:, self.answers].float()
+        return both[:, 0] - both[:, 1]
