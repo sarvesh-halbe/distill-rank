@@ -27,8 +27,8 @@ def _dcg(labels):
     return sum((2.0 ** r - 1.0) / math.log2(2.0 + i) for i, r in enumerate(labels))
 
 
-def ndcg_at_k(order, labels, k=6):
-    ideal = _dcg(sorted(labels, reverse=True)[:k])
+def ndcg_at_k(order, labels, k=6, ideal_labels=None):
+    ideal = _dcg(sorted(labels if ideal_labels is None else ideal_labels, reverse=True)[:k])
     if ideal <= 1e-12:
         return 0.0
     return _dcg([labels[i] for i in order[:k]]) / ideal

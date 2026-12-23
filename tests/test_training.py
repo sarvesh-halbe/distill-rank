@@ -9,9 +9,8 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
+from distillrank.data import build_hard_mair, pick_subset
 from distillrank.losses import METHODS, rank_normalize, ranking_logprob, sample_rankings
-from train import pick_subset
 
 
 def test_rank_normalize_shares_ties():
@@ -63,10 +62,50 @@ def test_training_runs_end_to_end(tmp_path, precision):
     row = {"dataset": "a", "instruction": "", "query": "boil rice",
            "candidates": [{"text": "water boil", "label": 1}, {"text": "moon far", "label": 0}]}
     (tmp_path / "train.jsonl").write_text((json.dumps(row) + "\n") * 40)
-    (tmp_path / "t.jsonl").write_text("[1.0, -1.0]\n" * 40)
+    (tmp_path / "t.jsonl").write_text("".join(f"[{i}, [1.0, -1.0]]\n" for i in range(40)))
     subprocess.run([sys.executable, ROOT / "scripts/train.py", "--method", "on_policy_grpo", "--seed", "0",
                     "--model", tmp_path / "m", "--train", tmp_path / "train.jsonl", "--precision", precision,
                     "--teacher-scores", tmp_path / "t.jsonl", "--questions", "0", "--batch", "8",
                     "--device", "cpu", "--out", tmp_path / "run"], check=True)
     done = json.loads((tmp_path / "run/done.json").read_text())
     assert done["steps"] == 5 and (tmp_path / "run/model/model.safetensors").exists()
+
+
+def test_teacher_scoring_resumes_and_puts_the_sample_first(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import score_teacher
+
+    class FakeTeacher:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def score(self, queries, docs):
+            return [float(d) for d in docs]
+
+    rows = [{"dataset": "ab"[i % 2], "query": "q", "candidates": [
+        {"text": str(i), "label": 1}, {"text": str(-i - 1), "label": 0}]} for i in range(50)]
+    (tmp_path / "in.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    monkeypatch.setattr(score_teacher, "TeacherScorer", FakeTeacher)
+    base = ["x", "--input", str(tmp_path / "in.jsonl"), "--output", str(tmp_path / "out.jsonl"),
+            "--first", "10", "--chunk", "4"]
+    monkeypatch.setattr(sys, "argv", base + ["--first-only"])
+    score_teacher.main()
+    lines = (tmp_path / "out.jsonl").read_text().splitlines()
+    assert [json.loads(x)[0] for x in lines] == pick_subset(rows, 10)
+    (tmp_path / "out.jsonl").write_text("\n".join(lines[:7]) + "\n[3, [1.")
+    monkeypatch.setattr(sys, "argv", base)
+    score_teacher.main()
+    got = dict(json.loads(x) for x in (tmp_path / "out.jsonl").read_text().splitlines())
+    assert got == {i: [float(i), float(-i - 1)] for i in range(50)}
+
+
+def test_hard_mair_uses_search_results(tmp_path):
+    from datasets import Dataset
+
+    docs = ["boil rice in water", "rice pudding with milk", "the moon is far", "water the plants"]
+    Dataset.from_dict({"id": list("abcd"), "doc": docs}).save_to_disk(tmp_path / "docs/T/docs")
+    Dataset.from_list([{"query": "cook rice", "instruction": "", "labels": [
+        {"id": "a", "score": 2}, {"id": "c", "score": 1}]}]).save_to_disk(tmp_path / "queries/T/queries")
+    row = build_hard_mair(tmp_path, depth=2, subsets=["T"])[0]
+    assert {c["id"]: c["label"] for c in row["candidates"]} == {"a": 2.0, "b": 0.0}
+    assert row["ideal_labels"] == [2.0, 1.0]

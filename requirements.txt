@@ -9,4 +9,5 @@ safetensors==0.7.0
 accelerate==1.12.0
 numpy
 click
+bm25s
 pytest

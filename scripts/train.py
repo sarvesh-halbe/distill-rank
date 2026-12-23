@@ -16,24 +16,10 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from distillrank.data import full_query, load_jsonl
+from distillrank.data import full_query, load_jsonl, pick_subset
 from distillrank.losses import METHODS
 from distillrank.optim import HostAdamW
 from distillrank.scorers import StudentScorer
-
-
-def pick_subset(rows, n, seed=0):
-    """Row numbers of a fixed sample that keeps the paper's mix of sources."""
-    if not n or n >= len(rows):
-        return list(range(len(rows)))
-    groups = defaultdict(list)
-    for i, r in enumerate(rows):
-        groups[r["dataset"]].append(i)
-    rng = random.Random(seed)
-    picked = []
-    for name in sorted(groups):
-        picked += rng.sample(groups[name], round(n * len(groups[name]) / len(rows)))
-    return sorted(picked)
 
 
 def lr_factor(step, total, warmup):
@@ -80,12 +66,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     rows = load_jsonl(args.train)
     with open(args.teacher_scores) as f:
-        teacher = [json.loads(line) for line in f]
-    if [len(r["candidates"]) for r in rows] != [len(t) for t in teacher]:
-        raise SystemExit("teacher scores do not line up with the training data")
-
+        teacher = dict(json.loads(line) for line in f)
     torch.manual_seed(args.seed)
     order = pick_subset(rows, args.questions)
+    if any(len(teacher.get(i, ())) != len(rows[i]["candidates"]) for i in order):
+        raise SystemExit("teacher scores are missing or do not line up with the training data")
     random.Random(args.seed).shuffle(order)
     gen = torch.Generator().manual_seed(args.seed + 777)
     student = StudentScorer(args.model, device=args.device)

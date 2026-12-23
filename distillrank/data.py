@@ -2,6 +2,7 @@
 import json
 import os
 import random
+from collections import defaultdict
 
 MAIR_SUBSETS = [
     "ArguAna", "Core_2017", "DD_2016", "FiQA", "LitSearch", "NFCorpus",
@@ -24,6 +25,20 @@ def load_jsonl(path):
     with open(path, encoding="utf-8") as f:
         rows = [json.loads(line) for line in f if line.strip()]
     return [r for r in rows if usable(r)]
+
+
+def pick_subset(rows, n, seed=0):
+    """Row numbers of a fixed sample that keeps the mix of sources."""
+    if not n or n >= len(rows):
+        return list(range(len(rows)))
+    groups = defaultdict(list)
+    for i, r in enumerate(rows):
+        groups[r["dataset"]].append(i)
+    rng = random.Random(seed)
+    picked = []
+    for name in sorted(groups):
+        picked += rng.sample(groups[name], round(n * len(groups[name]) / len(rows)))
+    return sorted(picked)
 
 
 def load_mair(root, subsets=MAIR_SUBSETS):
@@ -59,4 +74,37 @@ def load_mair(root, subsets=MAIR_SUBSETS):
                 rows.append({"dataset": f"MAIR_{name}", "candidates": pool,
                              "query": str(q["query"]),
                              "instruction": str(q.get("instruction") or "")})
+    return rows
+
+
+def build_hard_mair(root, depth=30, subsets=MAIR_SUBSETS):
+    """MAIR-11 with realistic wrong passages: each question's BM25 top results.
+
+    Labels come from the release, and unlabelled passages count as 0. The
+    ideal ranking uses every labelled passage, also those BM25 missed.
+    """
+    import bm25s
+    from datasets import load_from_disk
+
+    rows = []
+    for name in subsets:
+        docs = load_from_disk(os.path.join(root, "docs", name, "docs"))
+        queries = [q for q in load_from_disk(os.path.join(root, "queries", name, "queries"))
+                   if str(q.get("query") or "").strip()]
+        kept = [(str(i), str(d)) for i, d in zip(docs["id"], docs["doc"]) if str(d or "").strip()]
+        index = bm25s.BM25()
+        index.index(bm25s.tokenize([d for _, d in kept], stopwords="en", show_progress=False),
+                    show_progress=False)
+        found, _ = index.retrieve(
+            bm25s.tokenize([str(q["query"]) for q in queries], stopwords="en", show_progress=False),
+            k=min(depth, len(kept)), show_progress=False)
+        known = {i for i, _ in kept}
+        for q, hits in zip(queries, found):
+            labels = {str(x["id"]): float(x.get("score") or 0)
+                      for x in q.get("labels") or [] if str(x["id"]) in known}
+            rows.append({"dataset": f"MAIR_{name}", "query": str(q["query"]),
+                         "instruction": str(q.get("instruction") or ""),
+                         "candidates": [{"id": kept[h][0], "text": kept[h][1],
+                                         "label": labels.get(kept[h][0], 0.0)} for h in hits],
+                         "ideal_labels": sorted(labels.values(), reverse=True)[:100]})
     return rows
