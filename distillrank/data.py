@@ -2,6 +2,7 @@
 import json
 import os
 import random
+import re
 from collections import defaultdict
 
 MAIR_SUBSETS = [
@@ -77,11 +78,22 @@ def load_mair(root, subsets=MAIR_SUBSETS):
     return rows
 
 
+def words(text):
+    return " ".join(re.findall(r"\w+", text.lower()))
+
+
+def repeats_query(query, passage):
+    """True if a passage is the question itself, as in ArguAna's collection."""
+    q, p = words(query), words(passage)
+    return p == q or (len(q.split()) >= 20 and q in p)
+
+
 def build_hard_mair(root, depth=30, subsets=MAIR_SUBSETS):
     """MAIR-11 with realistic wrong passages: each question's BM25 top results.
 
     Labels come from the release, and unlabelled passages count as 0. The
     ideal ranking uses every labelled passage, also those BM25 missed.
+    Unlabelled copies of the question are dropped, as BEIR does for ArguAna.
     """
     import bm25s
     from datasets import load_from_disk
@@ -97,11 +109,13 @@ def build_hard_mair(root, depth=30, subsets=MAIR_SUBSETS):
                     show_progress=False)
         found, _ = index.retrieve(
             bm25s.tokenize([str(q["query"]) for q in queries], stopwords="en", show_progress=False),
-            k=min(depth, len(kept)), show_progress=False)
+            k=min(depth + 10, len(kept)), show_progress=False)
         known = {i for i, _ in kept}
         for q, hits in zip(queries, found):
             labels = {str(x["id"]): float(x.get("score") or 0)
                       for x in q.get("labels") or [] if str(x["id"]) in known}
+            hits = [h for h in hits if kept[h][0] in labels
+                    or not repeats_query(str(q["query"]), kept[h][1])][:depth]
             rows.append({"dataset": f"MAIR_{name}", "query": str(q["query"]),
                          "instruction": str(q.get("instruction") or ""),
                          "candidates": [{"id": kept[h][0], "text": kept[h][1],

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Score one model on the paper's validation and MAIR-11 sets.
+"""Score one model on the test sets and save every score.
+
+validation, mair11: the paper's released sets.
+mair11-hard: MAIR-11 with wrong passages from BM25's top 30.
+dl19, dl20, nq, hotpotqa: BM25's top 100, from prepare_top100.py.
+
+Running it again with other --sets adds them to the same report.
 
   python scripts/score_model.py --kind student --model nvidia/llama-nemotron-rerank-1b-v2 --name base-1b
 """
@@ -14,9 +20,40 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from distillrank.data import full_query, load_jsonl, load_mair
+from distillrank.data import build_hard_mair, full_query, load_jsonl, load_mair
 from distillrank.metrics import bootstrap_ci, mrr_at_k, ndcg_at_k, rank_order
 from distillrank.scorers import StudentScorer, TeacherScorer
+
+
+PAPER_SETS = ["validation", "mair11"]
+TOP100_SETS = ["dl19", "dl20", "nq", "hotpotqa"]
+
+
+def load_set(name, data):
+    if name == "validation":
+        return load_jsonl(f"{data}/train-val-set/val.jsonl")
+    if name == "mair11":
+        return load_mair(f"{data}/MAIR_OOD")
+    if name == "mair11-hard":
+        return build_hard_mair(f"{data}/MAIR_OOD")
+    return load_jsonl(f"{data}/top100/{name}.jsonl")
+
+
+def summarize_search(rows, scores, k, gain):
+    """Scores for sets whose passages are listed in BM25 order."""
+    model, bm25, found, by_source = [], [], [], defaultdict(list)
+    for row, s in zip(rows, scores):
+        labels = [float(c["label"]) for c in row["candidates"]]
+        ideal = row.get("ideal_labels") or list(row.get("qrels", {}).values())
+        model.append(ndcg_at_k(rank_order(s), labels, k, ideal, gain))
+        bm25.append(ndcg_at_k(range(len(labels)), labels, k, ideal, gain))
+        found.append(any(x > 0 for x in labels))
+        by_source[row["dataset"]].append(model[-1])
+    mean, low, high = bootstrap_ci(model)
+    return {"questions": len(rows), f"ndcg@{k}": mean, "ci95": [low, high], "gain": gain,
+            f"bm25_ndcg@{k}": sum(bm25) / len(bm25),
+            "relevant_passage_in_pool": sum(found) / len(found),
+            "by_source": {n: sum(v) / len(v) for n, v in sorted(by_source.items())}}
 
 
 def summarize(rows, scores):
@@ -47,17 +84,23 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "runs" / "scores"))
     ap.add_argument("--max-tokens", type=int, default=16384)
     ap.add_argument("--limit", type=int, default=0, help="questions per set, for a quick test")
+    ap.add_argument("--sets", nargs="+", default=PAPER_SETS,
+                    choices=PAPER_SETS + ["mair11-hard"] + TOP100_SETS)
     args = ap.parse_args()
 
-    sets = {"validation": load_jsonl(f"{args.data}/train-val-set/val.jsonl"),
-            "mair11": load_mair(f"{args.data}/MAIR_OOD")}
-    scorer = (StudentScorer(args.model) if args.kind == "student"
-              else TeacherScorer(args.model, truncation=args.truncation))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    report = {"model": args.model, "limit": args.limit}
+    setup = {"model": args.model, "limit": args.limit}
     if args.kind == "teacher":
-        report["truncation"] = args.truncation
+        setup["truncation"] = args.truncation
+    report, path = dict(setup), out / f"{args.name}.json"
+    if path.exists():
+        report = json.loads(path.read_text())
+        if any(report.get(k) != v for k, v in setup.items()):
+            raise SystemExit(f"{path} was made with other settings, use another --name")
+    sets = {name: load_set(name, args.data) for name in args.sets}
+    scorer = (StudentScorer(args.model) if args.kind == "student"
+              else TeacherScorer(args.model, truncation=args.truncation))
     for name, rows in sets.items():
         rows = rows[: args.limit] if args.limit else rows
         queries = [full_query(r) for r in rows for _ in r["candidates"]]
@@ -66,13 +109,18 @@ def main():
         flat = iter(scorer.score(queries, docs, args.max_tokens))
         seconds = time.time() - start
         scores = [[next(flat) for _ in r["candidates"]] for r in rows]
-        report[name] = summarize(rows, scores)
+        if name in PAPER_SETS:
+            report[name] = summarize(rows, scores)
+        elif name == "mair11-hard":
+            report[name] = summarize_search(rows, scores, 6, "exp")
+        else:
+            report[name] = summarize_search(rows, scores, 10, "linear")
         report[name]["pairs_per_second"] = len(docs) / seconds
         with open(out / f"{args.name}.{name}.jsonl", "w") as f:
             f.writelines(json.dumps(s) + "\n" for s in scores)
     if torch.cuda.is_available():
         report["peak_gpu_gb"] = torch.cuda.max_memory_allocated() / 1e9
-    (out / f"{args.name}.json").write_text(json.dumps(report, indent=2))
+    path.write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
 
 

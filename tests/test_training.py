@@ -9,7 +9,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from distillrank.data import build_hard_mair, pick_subset
+from distillrank.data import build_hard_mair, pick_subset, repeats_query
 from distillrank.losses import METHODS, rank_normalize, ranking_logprob, sample_rankings
 
 
@@ -109,3 +109,22 @@ def test_hard_mair_uses_search_results(tmp_path):
     row = build_hard_mair(tmp_path, depth=2, subsets=["T"])[0]
     assert {c["id"]: c["label"] for c in row["candidates"]} == {"a": 2.0, "b": 0.0}
     assert row["ideal_labels"] == [2.0, 1.0]
+
+
+def test_copies_of_the_question_are_dropped():
+    argument = " ".join(f"word{i}" for i in range(25))
+    assert repeats_query(argument, "A title\n" + argument + ".")
+    assert repeats_query("How to cook rice?", "how to cook rice")
+    assert not repeats_query("cook rice", "how to cook rice")
+
+
+def test_search_sets_match_the_bm25_script():
+    from scripts.prepare_top100 import ndcg10
+    from scripts.score_model import summarize_search
+
+    qrels = {"a": 3, "b": 1, "missed": 2}
+    row = {"dataset": "dl19", "qrels": qrels,
+           "candidates": [{"id": d, "label": qrels.get(d, 0)} for d in "xbya"]}
+    got = summarize_search([row], [[0.0, 2.0, 1.0, 3.0]], 10, "linear")
+    assert got["bm25_ndcg@10"] == pytest.approx(ndcg10(list("xbya"), qrels))
+    assert got["ndcg@10"] == pytest.approx(ndcg10(list("abyx"), qrels))
