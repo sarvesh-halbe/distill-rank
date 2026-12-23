@@ -128,3 +128,19 @@ def test_search_sets_match_the_bm25_script():
     got = summarize_search([row], [[0.0, 2.0, 1.0, 3.0]], 10, "linear")
     assert got["bm25_ndcg@10"] == pytest.approx(ndcg10(list("xbya"), qrels))
     assert got["ndcg@10"] == pytest.approx(ndcg10(list("abyx"), qrels))
+
+
+def test_micro_batches_keep_questions_whole_and_save_padding():
+    from scripts.train import micro_batches
+
+    gen = torch.Generator().manual_seed(0)
+    lengths = [torch.randint(20, 500, (int(torch.randint(2, 12, (1,), generator=gen)),), generator=gen).tolist()
+               for _ in range(64)]
+    parts = list(micro_batches(lengths, 21, 10752))
+    assert sorted(q for part in parts for q in part) == list(range(64))
+    assert all(sum(len(lengths[q]) for q in part) <= 21 for part in parts)
+
+    def tokens(parts):
+        return sum(max(max(lengths[q]) for q in p) * sum(len(lengths[q]) for q in p) for p in parts)
+    assert all(tokens([p]) <= 3000 or len(p) == 1 for p in micro_batches(lengths, 64, 3000))
+    assert tokens(parts) < tokens([list(range(i, i + 2)) for i in range(0, 64, 2)])

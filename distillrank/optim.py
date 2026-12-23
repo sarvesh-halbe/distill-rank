@@ -13,7 +13,8 @@ class HostAdamW:
         self.params = [p for p in params if p.requires_grad]
         self.master = [torch.nn.Parameter(p.detach().to("cpu", dtype, copy=True))
                        for p in self.params]
-        self.opt = torch.optim.AdamW(self.master, lr=lr, weight_decay=weight_decay)
+        self.opt = torch.optim.AdamW(self.master, lr=lr, weight_decay=weight_decay,
+                                     fused=dtype == torch.float32)
 
     @property
     def param_groups(self):
