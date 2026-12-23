@@ -7,10 +7,25 @@ teacher, than by copying the teacher? This project tests that claim from
 gives better RAG answers.
 
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
-authors' own script agrees with ours. Training runs are next. New to the topic? Start with the
-guide.
+authors' own script agrees with ours. Training runs are next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
+
+## Results so far (nDCG@6)
+
+| Model | Validation, paper | Validation, ours | MAIR-11, paper | MAIR-11, ours |
+| --- | --- | --- | --- | --- |
+| Original 1B | 0.6972 | 0.6982 | 0.7119 | 0.8949 |
+| The paper's trained 1B | 0.7624 | 0.7627 | 0.7670 | 0.9189 |
+
+- In the released MAIR-11 files, every wrong passage is a random filler. This may explain the
+  higher scores, but it is not proven.
+- The main test for our own models is a harder MAIR-11, with wrong passages from BM25 search.
+  It was chosen before any of them was scored. The released version is reported beside it.
+- The release cuts the teacher's finished prompt at 512 tokens. We shorten the passage instead,
+  which raises the public teacher from 0.868 to 0.962 on MAIR-11.
+
+![Teacher scores with two ways of shortening](figures/day1_teacher_truncation.png)
 
 ## First check: reproduce the paper's published scores
 
