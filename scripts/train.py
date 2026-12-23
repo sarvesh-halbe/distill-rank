@@ -54,7 +54,8 @@ def main():
     ap.add_argument("--precision", choices=["full", "bf16"], default="full",
                     help="precision of the stored weights; bf16 matches the release")
     ap.add_argument("--micro-pairs", type=int, default=21)
-    ap.add_argument("--checkpointing", action="store_true")
+    ap.add_argument("--checkpoint-above", type=int, default=4096,
+                    help="save memory by recomputing when a batch has more tokens than this")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -75,8 +76,6 @@ def main():
     gen = torch.Generator().manual_seed(args.seed + 777)
     student = StudentScorer(args.model, device=args.device)
     student.model.train()
-    if args.checkpointing:
-        student.model.gradient_checkpointing_enable()
     params = [p for p in student.model.parameters() if p.requires_grad]
     opt = (HostAdamW(params, lr=args.lr) if args.precision == "full"
            else torch.optim.AdamW(params, lr=args.lr, weight_decay=0.01))
@@ -84,7 +83,7 @@ def main():
 
     total = math.ceil(len(order) / args.batch)
     warmup = max(1, int(total * 0.03))
-    method, start = METHODS[args.method], time.time()
+    method, start, pairs = METHODS[args.method], time.time(), 0
     log = open(out / "log.jsonl", "w")
     for step in range(total):
         # The release leaves its first update at a learning rate of 0; so do we.
@@ -95,7 +94,13 @@ def main():
         for part in micro_batches([(rows[i], teacher[i]) for i in ids], args.micro_pairs):
             docs = [str(c.get("text") or "") for r, _ in part for c in r["candidates"]]
             queries = [full_query(r) for r, _ in part for _ in r["candidates"]]
-            scores = student.logits(student.collate(student.encode(queries, docs))).float()
+            inputs = student.collate(student.encode(queries, docs))
+            if inputs["input_ids"].numel() > args.checkpoint_above:
+                student.model.gradient_checkpointing_enable()
+            else:
+                student.model.gradient_checkpointing_disable()
+            scores = student.logits(inputs).float()
+            pairs += len(docs)
             losses = []
             for s, (r, t) in zip(scores.split([len(t) for _, t in part]), part):
                 y = torch.tensor([float(c.get("label") or 0) for c in r["candidates"]], device=s.device)
@@ -124,6 +129,7 @@ def main():
     student.model.save_pretrained(out / "model")
     student.tok.save_pretrained(out / "model")
     done = {**vars(args), "steps": total, "minutes": (time.time() - start) / 60,
+            "pairs_per_second": pairs / (time.time() - start),
             "share_of_bf16_weights_changed": changed / sum(p.numel() for p in params)}
     if torch.cuda.is_available():
         done["peak_gpu_gb"] = torch.cuda.max_memory_allocated() / 1e9

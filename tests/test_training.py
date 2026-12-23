@@ -47,8 +47,8 @@ def test_subset_keeps_the_mix():
     assert picked == pick_subset(rows, 100)
 
 
-@pytest.mark.parametrize("precision", ["full", "bf16"])
-def test_training_runs_end_to_end(tmp_path, precision):
+@pytest.mark.parametrize("precision,limit", [("full", 0), ("full", 10**6), ("bf16", 0)])
+def test_training_runs_end_to_end(tmp_path, precision, limit):
     from tokenizers import Tokenizer, models, pre_tokenizers
     from transformers import LlamaConfig, LlamaForSequenceClassification, PreTrainedTokenizerFast
 
@@ -65,7 +65,7 @@ def test_training_runs_end_to_end(tmp_path, precision):
     (tmp_path / "t.jsonl").write_text("".join(f"[{i}, [1.0, -1.0]]\n" for i in range(40)))
     subprocess.run([sys.executable, ROOT / "scripts/train.py", "--method", "on_policy_grpo", "--seed", "0",
                     "--model", tmp_path / "m", "--train", tmp_path / "train.jsonl", "--precision", precision,
-                    "--teacher-scores", tmp_path / "t.jsonl", "--questions", "0", "--batch", "8",
+                    "--teacher-scores", tmp_path / "t.jsonl", "--questions", "0", "--batch", "8", "--checkpoint-above", str(limit),
                     "--device", "cpu", "--out", tmp_path / "run"], check=True)
     done = json.loads((tmp_path / "run/done.json").read_text())
     assert done["steps"] == 5 and (tmp_path / "run/model/model.safetensors").exists()
