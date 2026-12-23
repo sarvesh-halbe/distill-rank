@@ -38,14 +38,15 @@ def test_batches_cover_everything_within_budget():
     assert all(max(lengths[i] for i in b) * len(b) <= 4096 for b in batches)
 
 
-def test_host_adamw_matches_plain_adamw():
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16])
+def test_host_adamw_matches_plain_adamw(dtype):
     torch.manual_seed(0)
-    start = torch.randn(64) * 0.02
+    start = (torch.randn(64) * 0.02).to(dtype)
     plain = torch.nn.Parameter(start.clone())
     ours = torch.nn.Parameter(start.clone())
-    a, b = torch.optim.AdamW([plain], lr=2e-6, weight_decay=0.01), HostAdamW([ours], lr=2e-6)
+    a, b = torch.optim.AdamW([plain], lr=2e-6, weight_decay=0.01), HostAdamW([ours], lr=2e-6, dtype=dtype)
     for _ in range(20):
-        g = torch.randn(64)
+        g = torch.randn(64).to(dtype)
         plain.grad, ours.grad = g.clone(), g.clone()
         a.step(), b.step()
     assert torch.equal(plain, ours)

@@ -77,8 +77,8 @@ def main():
     student = StudentScorer(args.model, device=args.device)
     student.model.train()
     params = [p for p in student.model.parameters() if p.requires_grad]
-    opt = (HostAdamW(params, lr=args.lr) if args.precision == "full"
-           else torch.optim.AdamW(params, lr=args.lr, weight_decay=0.01))
+    opt = HostAdamW(params, lr=args.lr,
+                    dtype=torch.float32 if args.precision == "full" else torch.bfloat16)
     before = [p.detach().to("cpu", copy=True) for p in params]
 
     total = math.ceil(len(order) / args.batch)
@@ -112,11 +112,7 @@ def main():
             (torch.stack(losses).sum() / len(ids)).backward()
         if not math.isfinite(sums["loss"]):
             raise SystemExit(f"loss is not finite at step {step}")
-        if args.precision == "full":
-            opt.step(clip=1.0)
-        else:
-            torch.nn.utils.clip_grad_norm_(params, 1.0)
-            opt.step()
+        opt.step(clip=1.0)
         opt.zero_grad()
         record = {"step": step + 1, "of": total, "minutes": round((time.time() - start) / 60, 2),
                   **{k: v / len(ids) for k, v in sums.items()}}
