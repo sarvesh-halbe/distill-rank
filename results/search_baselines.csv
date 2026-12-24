@@ -1,0 +1,6 @@
+model,test,questions,metric,score,ci_low,ci_high,bm25
+base-1b,mair11-hard,869,ndcg@6,0.452,,,0.464
+base-1b,dl19,43,ndcg@10,0.657,0.578,0.733,0.506
+base-1b,dl20,54,ndcg@10,0.601,0.533,0.667,0.480
+base-1b,nq,500,ndcg@10,0.526,0.490,0.562,0.299
+base-1b,hotpotqa,500,ndcg@10,0.754,0.731,0.777,0.651

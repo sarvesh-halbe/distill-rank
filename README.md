@@ -36,11 +36,13 @@ On-policy GRPO, seed 0, 30,000 questions. Only the number format of the stored w
 | --- | --- | --- | --- | --- |
 | Validation | 0.698 | 0.763 | 0.772 | 0.758 |
 | MAIR-11, as released | 0.895 | 0.919 | 0.933 | 0.917 |
-| Harder MAIR-11 (main test) | pending | pending | 0.490 | 0.472 |
+| Harder MAIR-11 (main test) | 0.452 | pending | 0.490 | 0.472 |
 
 - The release trains in bf16. At its learning rate, most updates round away: 2% of the weights
   changed, against 33% in full precision.
 - All methods therefore train in full precision. The rule was set before the scores were known.
+- On the main test, training in full precision adds 0.038 (95% interval 0.024 to 0.053). BM25
+  keyword search scores 0.464 there.
 - This is one run each. The intervals below cover luck in the questions, not in training.
 
 ![Full precision's lead over bf16](figures/precision.png)
