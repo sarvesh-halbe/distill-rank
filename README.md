@@ -51,6 +51,21 @@ On-policy GRPO, seed 0, 30,000 questions. Only the number format of the stored w
 
 ![Full precision's lead over bf16](figures/precision.png)
 
+### Search tests: BM25 top 100, reranked (nDCG@10)
+
+| Model | TREC DL 2019 | TREC DL 2020 | Natural Questions | HotpotQA |
+| --- | --- | --- | --- | --- |
+| BM25 | 0.506 | 0.480 | 0.299 | 0.651 |
+| Original 1B | 0.657 | 0.601 | 0.526 | 0.754 |
+| Paper's trained 1B | 0.683 | 0.616 | 0.553 | 0.768 |
+| ZeRank-2, 4B (teacher) | 0.751 | 0.716 | 0.559 | 0.715 |
+| Qwen3-Reranker-4B | 0.741 | 0.694 | 0.587 | 0.797 |
+
+- BM25 and Qwen3-Reranker-4B match [published TREC DL scores](https://arxiv.org/abs/2610.42128)
+  (0.735 and 0.690 for Qwen3) within 0.01.
+- The teacher is weaker than the original 1B on HotpotQA, where questions need two passages.
+- Our trained models have not been scored on these sets yet.
+
 ## First check: reproduce the paper's published scores
 
 ```bash
