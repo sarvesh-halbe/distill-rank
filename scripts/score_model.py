@@ -90,6 +90,8 @@ def main():
     ap.add_argument("--truncation", choices=["paper", "doc"], default="paper")
     ap.add_argument("--dtype", choices=["bf16", "fp32"], default="bf16",
                     help="number format for scoring a student; fp32 leaves far fewer ties")
+    ap.add_argument("--hide-question", action="store_true",
+                    help="score passages alone, to test whether their style gives the answer away")
     ap.add_argument("--data", default=str(ROOT / "data"))
     ap.add_argument("--out", default=str(ROOT / "runs" / "scores"))
     ap.add_argument("--max-tokens", type=int, default=16384)
@@ -107,11 +109,15 @@ def main():
         if args.kind != "student":
             raise SystemExit("--dtype fp32 is for students only")
         setup["dtype"] = args.dtype
+    if args.hide_question:
+        setup["hide_question"] = True
     report, path = dict(setup), out / f"{args.name}.json"
     if path.exists():
         report = json.loads(path.read_text())
         if report.get("dtype", "bf16") != args.dtype:
             raise SystemExit(f"{path} was scored in another number format, use another --name")
+        if report.get("hide_question", False) != args.hide_question:
+            raise SystemExit(f"{path} differs in --hide-question, use another --name")
         if any(report.get(k) != v for k, v in setup.items()):
             raise SystemExit(f"{path} was made with other settings, use another --name")
     sets = {name: load_set(name, args.data) for name in args.sets}
@@ -122,7 +128,7 @@ def main():
         scorer = {"student": StudentScorer, "qwen": QwenScorer}[args.kind](args.model, dtype=dtype)
     for name, rows in sets.items():
         rows = rows[: args.limit] if args.limit else rows
-        queries = [full_query(r) for r in rows for _ in r["candidates"]]
+        queries = ["" if args.hide_question else full_query(r) for r in rows for _ in r["candidates"]]
         docs = [str(c.get("text") or "") for r in rows for c in r["candidates"]]
         start = time.time()
         flat = iter(scorer.score(queries, docs, args.max_tokens))
