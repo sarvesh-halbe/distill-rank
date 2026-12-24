@@ -104,6 +104,17 @@ python scripts/compare_known.py
 python scripts/probe_training.py
 ```
 
+## Try it
+
+```bash
+python scripts/serve.py --model runs/core/offline_kd-seed0/model
+```
+
+Open http://127.0.0.1:8000, enter a question and some passages, and see them ranked. `/stats` shows
+how long requests take. Each request adds one line to `runs/serve/requests.jsonl` with its time and
+size, never its text. The service is tested with a stand-in model so far, and has not yet run
+with a trained one.
+
 ## Credit
 
 The method, data and released model come from the paper's authors. Their code is

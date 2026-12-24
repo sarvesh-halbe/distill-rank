@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DistillRank demo</title>
+<style>
+:root { color-scheme: light dark; --bg: #f7f8f9; --card: #fff; --ink: #191919; --soft: #5c6166; --line: #dfe2e5; --blue: #2370cd; --bad: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141516; --card: #1e2022; --ink: #efefef; --soft: #a5aab0; --line: #35393d; --blue: #6aabf1; --bad: #ff8a80; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 26px; margin: 0; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+.soft { color: var(--soft); margin: 4px 0 0; font-size: 14px; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; align-items: start; }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+input, textarea { width: 100%; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+textarea { min-height: 300px; resize: vertical; margin-bottom: 4px; }
+.field { margin-bottom: 18px; }
+button { font: inherit; font-weight: 600; color: #fff; background: #2370cd; border: 0; border-radius: 8px; padding: 10px 20px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+ol { list-style: none; margin: 0; padding: 0; }
+li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+.rank { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.text { overflow-wrap: anywhere; }
+.meta { color: var(--soft); font-size: 13px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+#error { color: var(--bad); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 36px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.stats div { display: flex; flex-direction: column-reverse; }
+.stats dt { color: var(--soft); font-size: 13px; }
+.stats dd { margin: 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DistillRank demo</h1>
+  <p class="soft">A small model reads each passage against the question and puts the most useful ones first. Model: <span id="model">loading</span></p>
+  <div class="columns">
+    <form id="form">
+      <div class="field">
+        <label for="question">Question</label>
+        <input id="question" required value="How long can cooked rice stay in the fridge?">
+      </div>
+      <div class="field">
+        <label for="passages">Passages</label>
+        <textarea id="passages" required>Rice is grown in flooded fields and is a staple food for more than half of the world.
+
+To cook rice, rinse it first and use about two cups of water for each cup of rice.
+
+Cooked rice keeps for up to four days in the fridge when it is cooled quickly and stored in a closed container.
+
+Most fridges should be set to 4 degrees Celsius or lower.</textarea>
+        <p class="soft">Leave an empty line between passages, 200 at most.</p>
+      </div>
+      <button id="go">Rank passages</button>
+    </form>
+    <section aria-live="polite">
+      <h2>Ranking</h2>
+      <p class="soft" id="status">Press "Rank passages" to see the order.</p>
+      <p id="error" role="alert" hidden></p>
+      <ol id="results"></ol>
+    </section>
+  </div>
+  <dl class="stats" id="stats"></dl>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+
+async function showStats() {
+  const s = await (await fetch("/stats")).json();
+  const rows = [["Requests since start", s.requests]];
+  if (s.p50_ms !== undefined) rows.push(["Half finish within", s.p50_ms + " ms"], ["95% finish within", s.p95_ms + " ms"], ["Passages per second", s.passages_per_second]);
+  if (s.failed) rows.push(["Failed", s.failed]);
+  $("stats").replaceChildren(...rows.map(([k, v]) => { const d = document.createElement("div"); d.append(make("dt", "", k), make("dd", "", v)); return d; }));
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const passages = $("passages").value.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  $("go").disabled = true; $("error").hidden = true; $("status").textContent = "Ranking";
+  try {
+    const r = await fetch("/rerank", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: $("question").value, passages }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : r.status === 422 ? "Enter a question and 1 to 200 passages." : "The model could not rank these passages. Check the server's messages.");
+    $("results").replaceChildren(...data.results.map(x => {
+      const li = document.createElement("li"), body = document.createElement("div");
+      body.append(make("div", "text", x.text), make("div", "meta", `Score ${x.score.toFixed(2)}, was number ${x.index + 1} in your list`));
+      li.append(make("div", "rank", x.rank), body);
+      return li;
+    }));
+    $("status").textContent = `${data.results.length} passages ranked in ${data.total_ms.toFixed(0)} ms`;
+  } catch (err) {
+    $("results").replaceChildren(); $("status").textContent = "";
+    $("error").textContent = err instanceof TypeError ? "The server did not answer. Is it still running?" : err.message; $("error").hidden = false;
+  } finally { $("go").disabled = false; showStats().catch(() => {}); }
+});
+
+fetch("/health").then(r => r.json()).then(h => { $("model").textContent = h.model; }).catch(() => { $("model").textContent = "server not reachable"; });
+showStats().catch(() => {});
+</script>
+</body>
+</html>

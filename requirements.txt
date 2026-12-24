@@ -12,3 +12,6 @@ click
 bm25s
 matplotlib
 pytest
+fastapi
+uvicorn
+httpx
