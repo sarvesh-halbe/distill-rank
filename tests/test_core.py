@@ -1,3 +1,4 @@
+import math
 import random
 import sys
 from pathlib import Path
@@ -128,3 +129,14 @@ def test_qwen_matches_full_logits():
     for ids, got in zip(encoded, scorer.score(queries, docs)):
         want = scorer.model(input_ids=torch.tensor([ids])).logits[0, -1]
         assert got == pytest.approx((want[ord("y")] - want[ord("n")]).item(), abs=1e-4)
+
+
+def test_compare_pairs_questions_and_averages_seeds():
+    from scripts.compare_models import compare
+
+    rows = [{"dataset": "x", "candidates": [{"label": 1}, {"label": 0}]}] * 4
+    good, bad = [[2.0, 1.0]] * 4, [[1.0, 2.0]] * 4
+    got = compare(rows, [good, good], [good, bad], "validation")
+    second = 1 / math.log2(3)
+    assert got["a_minus_b"] == pytest.approx((1 - second) / 2)
+    assert got["b_seeds"] == pytest.approx([1, second])
