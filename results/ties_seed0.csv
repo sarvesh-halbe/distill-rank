@@ -1,0 +1,7 @@
+model,validation_listed,validation_averaged,mair11_listed,mair11_averaged,mair11_hard_listed,mair11_hard_averaged
+base-1b,0.698,0.697,0.895,0.894,0.452,0.452
+paper-1b,0.763,0.762,0.919,0.918,0.473,0.473
+offline_kd,0.766,0.766,0.943,0.943,0.495,0.495
+on_policy_grpo (old code),0.772,0.770,0.933,0.933,0.490,0.489
+off_policy_grpo,0.801,0.795,0.917,0.900,0.472,0.433
+zerank-2-doc,0.755,0.753,0.962,0.955,0.553,0.552

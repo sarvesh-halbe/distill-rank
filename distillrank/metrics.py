@@ -36,6 +36,22 @@ def ndcg_at_k(order, labels, k=6, ideal_labels=None, gain="exp"):
     return _dcg([labels[i] for i in order[:k]], gain) / ideal
 
 
+def ndcg_ties_averaged(scores, labels, k=6, ideal_labels=None, gain="exp"):
+    """nDCG averaged over every order of the tied passages.
+
+    Each passage in a tie gets the average gain of its group, so the order in
+    which the candidates were listed no longer matters.
+    """
+    ideal = _dcg(sorted(labels if ideal_labels is None else ideal_labels, reverse=True)[:k], gain)
+    if ideal <= 1e-12:
+        return 0.0
+    groups = {}
+    for score, label in zip(scores, labels):
+        groups.setdefault(score, []).append(2.0 ** label - 1.0 if gain == "exp" else max(label, 0.0))
+    gains = [sum(g) / len(g) for _, g in sorted(groups.items(), reverse=True) for _ in g]
+    return sum(g / math.log2(2.0 + i) for i, g in enumerate(gains[:k])) / ideal
+
+
 def mrr_at_k(order, labels, k=6):
     for rank, i in enumerate(order[:k], start=1):
         if labels[i] > 0:

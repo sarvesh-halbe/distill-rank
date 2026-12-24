@@ -5,6 +5,8 @@
 
 Give several names after --a or --b to average seeds. The interval shows the
 luck of the questions. The seed column shows the luck of the training runs.
+Tied passages are averaged over every order. --ties listed keeps them in the
+listed order, as the paper's code does.
 """
 import argparse
 import json
@@ -15,11 +17,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from distillrank.metrics import ndcg_at_k, paired_ci, rank_order
+from distillrank.metrics import ndcg_at_k, ndcg_ties_averaged, paired_ci, rank_order
 from scripts.score_model import PAPER_SETS, TOP100_SETS, load_set
 
 
-def per_question(rows, scores, name):
+def per_question(rows, scores, name, ties="averaged"):
     top100 = name in TOP100_SETS
     k, gain = (10, "linear") if top100 else (6, "exp")
     if len(rows) != len(scores):
@@ -31,13 +33,16 @@ def per_question(rows, scores, name):
         labels = [float(c.get("label") or 0) for c in row["candidates"]]
         ideal = None if name in PAPER_SETS else (row.get("ideal_labels")
                                                  or list(row.get("qrels", {}).values()))
-        out.append(ndcg_at_k(rank_order(s), labels, k, ideal, gain))
+        if ties == "averaged":
+            out.append(ndcg_ties_averaged(s, labels, k, ideal, gain))
+        else:
+            out.append(ndcg_at_k(rank_order(s), labels, k, ideal, gain))
     return out
 
 
-def compare(rows, a, b, name):
+def compare(rows, a, b, name, ties="averaged"):
     """a, b: one list of saved scores per seed."""
-    a, b = (np.array([per_question(rows, s, name) for s in side]) for side in (a, b))
+    a, b = (np.array([per_question(rows, s, name, ties) for s in side]) for side in (a, b))
     mean, low, high = paired_ci(a.mean(0), b.mean(0))
     report = {"a": a.mean(), "b": b.mean(), "a_minus_b": mean, "ci95": [low, high],
               "a_seeds": a.mean(1).tolist(), "b_seeds": b.mean(1).tolist()}
@@ -54,6 +59,7 @@ def main():
     ap.add_argument("--sets", nargs="+", default=["validation", "mair11", "mair11-hard"])
     ap.add_argument("--data", default=str(ROOT / "data"))
     ap.add_argument("--scores", default=str(ROOT / "runs/scores"))
+    ap.add_argument("--ties", choices=["averaged", "listed"], default="averaged")
     args = ap.parse_args()
 
     def load(name, split):
@@ -62,8 +68,8 @@ def main():
 
     for split in args.sets:
         report = compare(load_set(split, args.data), [load(n, split) for n in args.a],
-                         [load(n, split) for n in args.b], split)
-        print(json.dumps({"set": split, **report}, indent=2))
+                         [load(n, split) for n in args.b], split, args.ties)
+        print(json.dumps({"set": split, "ties": args.ties, **report}, indent=2))
 
 
 if __name__ == "__main__":

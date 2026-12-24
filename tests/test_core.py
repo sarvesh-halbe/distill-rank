@@ -1,3 +1,4 @@
+import itertools
 import math
 import random
 import sys
@@ -7,7 +8,7 @@ import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from distillrank.metrics import bootstrap_ci, mrr_at_k, ndcg_at_k, paired_ci, rank_order
+from distillrank.metrics import bootstrap_ci, mrr_at_k, ndcg_at_k, ndcg_ties_averaged, paired_ci, rank_order
 from distillrank.optim import HostAdamW
 from distillrank.scorers import QwenScorer, TeacherScorer, length_batches
 
@@ -23,6 +24,19 @@ def test_ndcg_by_hand():
 def test_tie_rules():
     assert rank_order([1.0, 1.0, 2.0], "first") == [2, 0, 1]
     assert rank_order([1.0, 1.0, 2.0], "last") == [2, 1, 0]
+
+
+def test_ties_averaged_matches_every_order():
+    rng = random.Random(0)
+    for gain in ("exp", "linear"):
+        for _ in range(100):
+            n = rng.randint(1, 6)
+            scores = [float(rng.randint(0, 2)) for _ in range(n)]
+            labels = [float(rng.randint(0, 2)) for _ in range(n)]
+            orders = [o for o in itertools.permutations(range(n))
+                      if all(scores[a] >= scores[b] for a, b in zip(o, o[1:]))]
+            by_hand = sum(ndcg_at_k(o, labels, 3, gain=gain) for o in orders) / len(orders)
+            assert ndcg_ties_averaged(scores, labels, 3, gain=gain) == pytest.approx(by_hand)
 
 
 def test_intervals():
