@@ -46,6 +46,7 @@ On-policy GRPO, seed 0, 30,000 questions. Only the number format of the stored w
 - The paper's released model differs from the original in 2.4% of its weights, close to our bf16
   run, and scores about the same on the main test. Rounding may have held it back too. This is not
   proven, because its teacher and training data also differ from ours.
+- The 4B teacher scores 0.553 on the main test, so the student has room to improve.
 - This is one run each. The intervals below cover luck in the questions, not in training.
 
 ![Full precision's lead over bf16](figures/precision.png)
