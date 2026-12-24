@@ -58,6 +58,7 @@ On-policy GRPO, seed 0, 30,000 questions. Only the number format of the stored w
 | BM25 | 0.506 | 0.480 | 0.299 | 0.651 |
 | Original 1B | 0.657 | 0.601 | 0.526 | 0.754 |
 | Paper's trained 1B | 0.683 | 0.616 | 0.553 | 0.768 |
+| mxbai-rerank-large-v1, 0.4B | 0.718 | 0.698 | 0.543 | 0.723 |
 | ZeRank-2, 4B (teacher) | 0.751 | 0.716 | 0.559 | 0.715 |
 | Qwen3-Reranker-4B | 0.741 | 0.694 | 0.587 | 0.797 |
 
