@@ -1,13 +1,16 @@
-method,seed,code,test,questions,ndcg6
-offline_kd,0,new,mair11-hard,869,0.495
-offline_kd,0,new,mair11,869,0.943
-offline_kd,0,new,validation,9861,0.766
-on_policy_grpo,0,old,mair11-hard,869,0.490
-on_policy_grpo,0,old,mair11,869,0.933
-on_policy_grpo,0,old,validation,9861,0.772
-off_policy_grpo,0,new,mair11-hard,869,0.472
-off_policy_grpo,0,new,mair11,869,0.917
-off_policy_grpo,0,new,validation,9861,0.801
-sft,0,new,mair11-hard,869,0.406
-sft,0,new,mair11,869,0.888
-sft,0,new,validation,9861,0.814
+method,seed,run,test,questions,ndcg6_ties_averaged,ndcg6_ties_listed
+sft,0,main,validation,9861,0.814,0.814
+sft,0,main,mair11,869,0.888,0.888
+sft,0,main,mair11-hard,869,0.405,0.406
+off_policy_grpo,0,main,validation,9861,0.795,0.801
+off_policy_grpo,0,main,mair11,869,0.900,0.917
+off_policy_grpo,0,main,mair11-hard,869,0.433,0.472
+on_policy_grpo,0,main,validation,9861,0.769,0.771
+on_policy_grpo,0,main,mair11,869,0.931,0.931
+on_policy_grpo,0,main,mair11-hard,869,0.487,0.489
+on_policy_grpo,0,first run (older code),validation,9861,0.770,0.772
+on_policy_grpo,0,first run (older code),mair11,869,0.933,0.933
+on_policy_grpo,0,first run (older code),mair11-hard,869,0.489,0.490
+offline_kd,0,main,validation,9861,0.766,0.766
+offline_kd,0,main,mair11,869,0.943,0.943
+offline_kd,0,main,mair11-hard,869,0.495,0.495

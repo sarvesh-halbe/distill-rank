@@ -7,8 +7,8 @@ teacher, than by copying the teacher? This project tests that claim from
 gives better RAG answers.
 
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
-authors' own script agrees with ours. The first two training runs are
-done, and the comparison of the four methods is under way.
+authors' own script agrees with ours. One run of each of the four
+methods is done, and repeat runs with new seeds come next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -27,6 +27,27 @@ done, and the comparison of the four methods is under way.
   which raises the public teacher from 0.868 to 0.962 on MAIR-11.
 
 ![Teacher scores with two ways of shortening](figures/day1_teacher_truncation.png)
+
+### The four methods, seed 0 (nDCG@6, ties averaged)
+
+| Method | Learns from | Validation | MAIR-11 | Harder MAIR-11 (main test) |
+| --- | --- | --- | --- | --- |
+| Original 1B | nothing | 0.697 | 0.894 | 0.452 |
+| SFT | labels | 0.814 | 0.888 | 0.405 |
+| Off-policy GRPO | the teacher's grades of the teacher's rankings | 0.795 | 0.900 | 0.433 |
+| On-policy GRPO | the teacher's grades of its own rankings | 0.769 | 0.931 | 0.487 |
+| Offline distillation | the teacher's scores | 0.766 | 0.943 | 0.495 |
+
+![Lead of each method over the untrained model](figures/methods_seed0.png)
+
+- This is one training run per method. Seeds 1 and 2 come next, so this is not a verdict.
+- On-policy beats off-policy on the main test by 0.054 (95% interval 0.039 to 0.068), as the
+  paper claims.
+- On-policy against offline distillation is too close to call there: -0.008 (-0.016 to 0.000).
+- Off-policy scores grew to about +95 or -95, where bf16 rounding makes many ties. The released
+  scoring code keeps tied passages in the listed order, which gave this model 0.472 instead of
+  0.433. We report ties averaged over every order. That choice was made after seeing this result.
+- The off-policy, offline and SFT losses are our own, because the release has only on-policy code.
 
 ### First training runs: full precision or bf16?
 

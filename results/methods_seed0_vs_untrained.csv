@@ -1,0 +1,9 @@
+method,test,lead,ci_low,ci_high,ties
+sft,validation,0.116,0.112,0.120,averaged
+sft,mair11-hard,-0.047,-0.064,-0.031,averaged
+off_policy_grpo,validation,0.098,0.094,0.102,averaged
+off_policy_grpo,mair11-hard,-0.019,-0.036,-0.002,averaged
+on_policy_grpo,validation,0.072,0.069,0.076,averaged
+on_policy_grpo,mair11-hard,0.035,0.021,0.049,averaged
+offline_kd,validation,0.068,0.064,0.072,listed
+offline_kd,mair11-hard,0.043,0.029,0.058,listed
