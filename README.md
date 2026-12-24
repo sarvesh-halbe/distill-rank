@@ -47,6 +47,9 @@ methods is done, and repeat runs with new seeds come next.
 - Off-policy scores grew to about +95 or -95, where bf16 rounding makes many ties. The released
   scoring code keeps tied passages in the listed order, which gave this model 0.472 instead of
   0.433. We report ties averaged over every order. That choice was made after seeing this result.
+- Scoring in float32 instead of bf16 leaves few ties. On the main test it moves off-policy from
+  0.433 to 0.444 and the others by 0.001 or less. On-policy still leads off-policy by 0.042
+  (0.029 to 0.057), and trails offline distillation by 0.008 (0.0001 to 0.017).
 - The off-policy, offline and SFT losses are our own, because the release has only on-policy code.
 
 ### First training runs: full precision or bf16?

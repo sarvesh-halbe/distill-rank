@@ -1,0 +1,7 @@
+method,test,bf16_ties_averaged,fp32_ties_averaged
+offline_kd,mair11-hard,0.4945,0.4952
+on_policy_grpo,mair11-hard,0.4868,0.487
+off_policy_grpo,mair11-hard,0.4333,0.4443
+off_policy_grpo,mair11,0.900,0.908
+off_policy_grpo,validation,0.795,0.796
+sft,mair11-hard,0.4045,0.4031
