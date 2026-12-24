@@ -7,7 +7,8 @@ teacher, than by copying the teacher? This project tests that claim from
 gives better RAG answers.
 
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
-authors' own script agrees with ours. Training runs are next.
+authors' own script agrees with ours. The first two training runs are
+done, and the comparison of the four methods is under way.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -26,6 +27,23 @@ authors' own script agrees with ours. Training runs are next.
   which raises the public teacher from 0.868 to 0.962 on MAIR-11.
 
 ![Teacher scores with two ways of shortening](figures/day1_teacher_truncation.png)
+
+### First training runs: full precision or bf16?
+
+On-policy GRPO, seed 0, 30,000 questions. Only the number format of the stored weights differs.
+
+| Test (nDCG@6) | Original 1B | Paper's trained 1B | Ours, full precision | Ours, bf16 |
+| --- | --- | --- | --- | --- |
+| Validation | 0.698 | 0.763 | 0.772 | 0.758 |
+| MAIR-11, as released | 0.895 | 0.919 | 0.933 | 0.917 |
+| Harder MAIR-11 (main test) | pending | pending | 0.490 | 0.472 |
+
+- The release trains in bf16. At its learning rate, most updates round away: 2% of the weights
+  changed, against 33% in full precision.
+- All methods therefore train in full precision. The rule was set before the scores were known.
+- This is one run each. The intervals below cover luck in the questions, not in training.
+
+![Full precision's lead over bf16](figures/precision.png)
 
 ## First check: reproduce the paper's published scores
 
