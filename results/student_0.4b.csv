@@ -1,5 +1,5 @@
-method,seed,validation,mair11,mair11_hard
-untrained,,0.701,0.865,0.335
-offline_kd,0,0.769,0.947,0.492
-on_policy_grpo,0,0.773,0.935,0.480
-off_policy_grpo,0,0.762,0.840,0.367
+method,seed,validation,mair11,mair11_hard,mair11_hard_fp32
+untrained,,0.701,0.865,0.335,
+offline_kd,0,0.769,0.947,0.492,
+on_policy_grpo,0,0.773,0.935,0.480,
+off_policy_grpo,0,0.762,0.840,0.367,0.373
