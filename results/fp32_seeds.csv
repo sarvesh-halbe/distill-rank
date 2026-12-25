@@ -1,0 +1,6 @@
+method,seed,mair11_hard_fp32
+offline_kd,0,0.4952
+on_policy_grpo,0,0.487
+off_policy_grpo,0,0.4443
+off_policy_grpo,1,0.4516
+sft,0,0.4031
