@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -5,6 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from distillrank.rag import build_prompt, contains, exact_match, f1, right_first, top_passages
+from scripts import rag_answer
 from scripts.rag_answer import answer_all, grade, make_conditions
 
 ROWS = [{"id": "q1", "query": "Capital of France?", "answers": ["Paris"], "candidates": [
@@ -53,3 +55,17 @@ def test_same_passages_are_answered_once(tmp_path):
     assert report["good"] == report["right_first"]
     assert report["bad"]["contains"]["mean"] == 0.0
     assert report["good"]["contains"]["minus_bm25"] == 0.5
+
+
+def test_whole_run_with_a_saved_reranker(tmp_path, monkeypatch):
+    (tmp_path / "top100").mkdir()
+    (tmp_path / "top100/nq.jsonl").write_text("".join(json.dumps(r) + "\n" for r in ROWS))
+    (tmp_path / "best.nq.jsonl").write_text("[0.1, 0.9]\n[0.8, 0.2]\n")
+    monkeypatch.setattr(rag_answer, "Answerer", lambda name: FirstPassage())
+    monkeypatch.setattr(sys, "argv", [
+        "rag_answer.py", "--llm", "fake", "--rerankers", "best", "--sets", "nq", "--k", "1",
+        "--data", str(tmp_path), "--scores", str(tmp_path), "--out", str(tmp_path / "out")])
+    rag_answer.main()
+    report = json.loads((tmp_path / "out/report.nq.json").read_text())["conditions"]
+    assert report["best"]["contains"]["mean"] == 1.0
+    assert report["bm25"]["contains"]["mean"] == 0.5

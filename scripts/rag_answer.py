@@ -49,6 +49,11 @@ class Answerer:
         return [t.strip() for t in self.tok.batch_decode(new, skip_special_tokens=True)]
 
 
+def load_scores(path):
+    with open(path) as f:
+        return [json.loads(line) for line in f]
+
+
 def make_conditions(rows, saved, k):
     """name -> chosen passage indices for every question."""
     picks = {"none": [[] for _ in rows], "bm25": [top_passages(r, None, k) for r in rows],
@@ -121,7 +126,7 @@ def main():
     for name in args.sets:
         rows = load_jsonl(f"{args.data}/top100/{name}.jsonl")
         rows = rows[: args.limit] if args.limit else rows
-        saved = {r: load_jsonl(f"{args.scores}/{r}.{name}.jsonl") for r in args.rerankers}
+        saved = {r: load_scores(f"{args.scores}/{r}.{name}.jsonl") for r in args.rerankers}
         picks = make_conditions(rows, saved, args.k)
         start = time.time()
         answers, new = answer_all(rows, picks, answerer, out / f"answers.{name}.jsonl",
