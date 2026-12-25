@@ -59,6 +59,21 @@ trained three times each. A smaller student, full-size runs, RAG and speed come 
   averaged over every order, a choice made after seeing the first results. Float32 scoring leaves
   few ties, so the off-policy comparison uses it.
 
+### Can a model rank without the question?
+
+A reranker should need the question. We hid it and scored the same lists again (seed 0).
+
+![Scores with the question hidden](figures/hidden_question.png)
+
+- SFT scores 0.688 on validation without the question. Random order scores 0.515 and the original
+  model 0.545. The rule, set before the test, was that SFT must be clearly above both the original
+  model and offline distillation (0.611).
+- In four of the validation sources, 5,036 of 9,861 questions, SFT is almost perfect (0.999 or
+  more) without the question. At most 2.4% of those passages appear word for word in training.
+- Offline distillation and on-policy GRPO picked up about half as much of this shortcut.
+- On the main test, no model beats random order without the question. This makes it the fairer test.
+- This does not prove that the shortcut is the only reason SFT does badly on the main test.
+
 ### First training runs: full precision or bf16?
 
 On-policy GRPO, seed 0, 30,000 questions. Only the number format of the stored weights differs.

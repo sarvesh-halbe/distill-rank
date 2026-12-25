@@ -1,0 +1,6 @@
+model,seed,validation,mair11,mair11_hard
+random_order,,0.515,0.678,0.134
+untrained,,0.545,0.666,0.129
+offline_kd,0,0.611,0.686,0.136
+on_policy_grpo,0,0.618,0.673,0.132
+sft,0,0.688,0.660,0.125
