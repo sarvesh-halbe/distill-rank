@@ -7,8 +7,8 @@ teacher, than by copying the teacher? This project tests that claim from
 gives better RAG answers.
 
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
-authors' own script agrees with ours. One run of each of the four
-methods is done, and repeat runs with new seeds come next.
+authors' own script agrees with ours. All four methods have been
+trained three times each. A smaller student, full-size runs, RAG and speed come next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -28,29 +28,36 @@ methods is done, and repeat runs with new seeds come next.
 
 ![Teacher scores with two ways of shortening](figures/day1_teacher_truncation.png)
 
-### The four methods, seed 0 (nDCG@6, ties averaged)
+### The four methods, three seeds each (nDCG@6, ties averaged)
 
 | Method | Learns from | Validation | MAIR-11 | Harder MAIR-11 (main test) |
 | --- | --- | --- | --- | --- |
 | Original 1B | nothing | 0.697 | 0.894 | 0.452 |
-| SFT | labels | 0.814 | 0.888 | 0.405 |
-| Off-policy GRPO | the teacher's grades of the teacher's rankings | 0.795 | 0.900 | 0.433 |
-| On-policy GRPO | the teacher's grades of its own rankings | 0.769 | 0.931 | 0.487 |
-| Offline distillation | the teacher's scores | 0.766 | 0.943 | 0.495 |
+| SFT | labels | 0.814 | 0.893 | 0.418 |
+| Off-policy GRPO | the teacher's grades of the teacher's rankings | 0.796 | 0.900 | 0.437 (0.446 in float32) |
+| On-policy GRPO | the teacher's grades of its own rankings | 0.770 | 0.934 | 0.493 |
+| Offline distillation | the teacher's scores | 0.766 | 0.943 | 0.499 |
 
-![Lead of each method over the untrained model](figures/methods_seed0.png)
+![Lead of each method over the untrained model](figures/methods_three_seeds.png)
 
-- This is one training run per method. Seeds 1 and 2 come next, so this is not a verdict.
-- On-policy beats off-policy on the main test by 0.054 (95% interval 0.039 to 0.068), as the
-  paper claims.
-- On-policy against offline distillation is too close to call there: -0.008 (-0.016 to 0.000).
-- Off-policy scores grew to about +95 or -95, where bf16 rounding makes many ties. The released
-  scoring code keeps tied passages in the listed order, which gave this model 0.472 instead of
-  0.433. We report ties averaged over every order. That choice was made after seeing this result.
-- Scoring in float32 instead of bf16 leaves few ties. On the main test it moves off-policy from
-  0.433 to 0.444 and the others by 0.001 or less. On-policy still leads off-policy by 0.042
-  (0.029 to 0.057), and trails offline distillation by 0.008 (0.0001 to 0.017).
+| Difference on the main test | Average | 95% interval |
+| --- | --- | --- |
+| On-policy minus offline distillation | -0.005 | -0.013 to 0.002, too close to call |
+| On-policy minus off-policy (float32) | +0.047 | 0.035 to 0.060 |
+| On-policy minus SFT | +0.075 | 0.060 to 0.091 |
+
+- The paper's claim holds in part. On-policy beats off-policy with every seed. It does not beat
+  offline distillation, which is slightly ahead on the released MAIR-11 (0.009, 0.005 to 0.014).
+- This does not show the paper is wrong. We train on 30,000 questions in full precision, and our
+  MAIR-11 scores differ from the paper's.
 - The off-policy, offline and SFT losses are our own, because the release has only on-policy code.
+- SFT gains most on validation and ends below the original model on the main test.
+- The order of the bottom two is less certain: SFT ranges from 0.405 to 0.434 between seeds.
+- The intervals cover luck in the questions, not in training. Three seeds is still few.
+- Off-policy scores grew to about +95 or -95, where bf16 rounding makes many ties. The released
+  scoring code keeps tied passages in the listed order, which flatters this method. We report ties
+  averaged over every order, a choice made after seeing the first results. Float32 scoring leaves
+  few ties, so the off-policy comparison uses it.
 
 ### First training runs: full precision or bf16?
 

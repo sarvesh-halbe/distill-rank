@@ -1,0 +1,14 @@
+method,test,scoring,mean,lead,ci_low,ci_high
+offline_kd,validation,bf16,0.7661,0.0687,0.0652,0.0724
+offline_kd,mair11,bf16,0.9434,0.0490,0.0396,0.0586
+offline_kd,mair11_hard,bf16,0.4987,0.0468,0.0330,0.0609
+on_policy_grpo,validation,bf16,0.7698,0.0724,0.0689,0.0760
+on_policy_grpo,mair11,bf16,0.9344,0.0400,0.0306,0.0496
+on_policy_grpo,mair11_hard,bf16,0.4933,0.0415,0.0275,0.0553
+off_policy_grpo,validation,bf16,0.7959,0.0985,0.0945,0.1025
+off_policy_grpo,mair11,bf16,0.8997,0.0053,-0.0056,0.0163
+off_policy_grpo,mair11_hard,bf16,0.4372,-0.0147,-0.0307,0.0012
+off_policy_grpo,mair11_hard,fp32,0.4461,-0.0058,-0.0221,0.0104
+sft,validation,bf16,0.8139,0.1165,0.1127,0.1204
+sft,mair11,bf16,0.8928,-0.0016,-0.0127,0.0095
+sft,mair11_hard,bf16,0.4180,-0.0338,-0.0486,-0.0188
