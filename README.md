@@ -8,7 +8,8 @@ gives better RAG answers.
 
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
 authors' own script agrees with ours. All four methods have been
-trained three times each. A smaller student, full-size runs, RAG and speed come next.
+trained three times each, and three of them on a smaller student too. Full-size runs, search
+tests, RAG and speed come next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -58,6 +59,28 @@ trained three times each. A smaller student, full-size runs, RAG and speed come 
   scoring code keeps tied passages in the listed order, which flatters this method. We report ties
   averaged over every order, a choice made after seeing the first results. Float32 scoring leaves
   few ties, so the off-policy comparison uses it.
+
+### A smaller student: 0.4B (three seeds, nDCG@6, ties averaged)
+
+The same recipe on [mxbai-rerank-large-v1](https://huggingface.co/mixedbread-ai/mxbai-rerank-large-v1),
+with three of the four methods.
+
+| Method | Validation | MAIR-11 | Harder MAIR-11 (main test) |
+| --- | --- | --- | --- |
+| Original 0.4B | 0.701 | 0.865 | 0.335 |
+| Off-policy GRPO | 0.759 | 0.845 | 0.373 (0.378 in float32) |
+| On-policy GRPO | 0.772 | 0.934 | 0.480 |
+| Offline distillation | 0.769 | 0.946 | 0.490 |
+
+![Main-test scores for both student sizes](figures/student_sizes.png)
+
+- With offline distillation, the 0.4B student is too close to the 1B to call: -0.008
+  (-0.023 to 0.006). It is slightly behind with every seed.
+- On-policy beats off-policy again, by 0.102 (0.087 to 0.118), twice the gap at 1B.
+- On-policy is slightly behind offline distillation: -0.011 (-0.019 to -0.003). Nearly all of it
+  comes from ArguAna, where the right passage argues against the question. On the other ten
+  datasets the gap is -0.001 (-0.007 to 0.006). This split was made after seeing the results.
+- The two students are different designs, so size is not the only thing that differs.
 
 ### Can a model rank without the question?
 
