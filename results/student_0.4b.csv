@@ -1,0 +1,3 @@
+method,seed,validation,mair11,mair11_hard
+untrained,,0.701,0.865,0.335
+offline_kd,0,0.769,0.947,0.492
