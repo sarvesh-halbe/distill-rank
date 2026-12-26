@@ -1,0 +1,121 @@
+{
+  "model": "runs/core/off_policy_grpo-seed1/model",
+  "limit": 0,
+  "dtype": "fp32",
+  "mair11-hard": {
+    "questions": 869,
+    "ndcg@6": 0.45152802155298677,
+    "ci95": [
+      0.42466526467838694,
+      0.4787468357285315
+    ],
+    "gain": "exp",
+    "ndcg@6_ties_averaged": 0.4515756499084931,
+    "ties_averaged_ci95": [
+      0.4247911174116575,
+      0.4787802839389195
+    ],
+    "questions_with_ties": 99,
+    "bm25_ndcg@6": 0.4644149429678323,
+    "relevant_passage_in_pool": 0.8216340621403913,
+    "by_source": {
+      "MAIR_ArguAna": 0.30961751342787686,
+      "MAIR_Core_2017": 0.3960473702265856,
+      "MAIR_DD_2016": 0.2265344880325027,
+      "MAIR_FiQA": 0.36221981141219445,
+      "MAIR_LitSearch": 0.7909491530340567,
+      "MAIR_NFCorpus": 0.20328789835100688,
+      "MAIR_Quora": 0.6851577543530826,
+      "MAIR_SciDocs": 0.08192432329579016,
+      "MAIR_SciFact": 0.6414531845008016,
+      "MAIR_Touche": 0.6241205672198409,
+      "MAIR_Trec-Covid": 0.701746145842711
+    },
+    "pairs_per_second": 28.00904298070386
+  },
+  "peak_gpu_gb": 8.375391744,
+  "dl19": {
+    "questions": 43,
+    "ndcg@10": 0.4423551905752304,
+    "ci95": [
+      0.3591662559671436,
+      0.527523820327478
+    ],
+    "gain": "linear",
+    "ndcg@10_ties_averaged": 0.4423551905752304,
+    "ties_averaged_ci95": [
+      0.3591662559671436,
+      0.527523820327478
+    ],
+    "questions_with_ties": 0,
+    "bm25_ndcg@10": 0.5058310024399073,
+    "relevant_passage_in_pool": 1.0,
+    "by_source": {
+      "dl19": 0.4423551905752305
+    },
+    "pairs_per_second": 102.64989030828734
+  },
+  "dl20": {
+    "questions": 54,
+    "ndcg@10": 0.41402071512884403,
+    "ci95": [
+      0.3406745563635171,
+      0.48714050596937153
+    ],
+    "gain": "linear",
+    "ndcg@10_ties_averaged": 0.41402071512884403,
+    "ties_averaged_ci95": [
+      0.3406745563635171,
+      0.48714050596937153
+    ],
+    "questions_with_ties": 0,
+    "bm25_ndcg@10": 0.4796366724252675,
+    "relevant_passage_in_pool": 1.0,
+    "by_source": {
+      "dl20": 0.414020715128844
+    },
+    "pairs_per_second": 100.76611326348014
+  },
+  "nq": {
+    "questions": 500,
+    "ndcg@10": 0.389465676978662,
+    "ci95": [
+      0.35780238537122866,
+      0.4213152258623532
+    ],
+    "gain": "linear",
+    "ndcg@10_ties_averaged": 0.389465676978662,
+    "ties_averaged_ci95": [
+      0.35780238537122866,
+      0.4213152258623532
+    ],
+    "questions_with_ties": 16,
+    "bm25_ndcg@10": 0.2987151762779607,
+    "relevant_passage_in_pool": 0.752,
+    "by_source": {
+      "nq": 0.3894656769786621
+    },
+    "pairs_per_second": 55.2633164564915
+  },
+  "hotpotqa": {
+    "questions": 500,
+    "ndcg@10": 0.6293719621505082,
+    "ci95": [
+      0.6016097480853846,
+      0.6557609562401775
+    ],
+    "gain": "linear",
+    "ndcg@10_ties_averaged": 0.6293719621505082,
+    "ties_averaged_ci95": [
+      0.6016097480853846,
+      0.6557609562401775
+    ],
+    "questions_with_ties": 2,
+    "bm25_ndcg@10": 0.6507015901011066,
+    "relevant_passage_in_pool": 0.984,
+    "by_source": {
+      "hotpotqa": 0.6293719621505081
+    },
+    "pairs_per_second": 77.92311469840007
+  }
+}

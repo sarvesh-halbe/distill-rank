@@ -1,0 +1,37 @@
+{
+  "model": "runs/core/offline_kd-seed0/model",
+  "limit": 0,
+  "dtype": "fp32",
+  "mair11-hard": {
+    "questions": 869,
+    "ndcg@6": 0.49536014946081236,
+    "ci95": [
+      0.4679440367990599,
+      0.5219462261575414
+    ],
+    "gain": "exp",
+    "ndcg@6_ties_averaged": 0.49516733764963017,
+    "ties_averaged_ci95": [
+      0.4676082593018713,
+      0.5218465016633814
+    ],
+    "questions_with_ties": 99,
+    "bm25_ndcg@6": 0.4644149429678323,
+    "relevant_passage_in_pool": 0.8216340621403913,
+    "by_source": {
+      "MAIR_ArguAna": 0.2708595479357627,
+      "MAIR_Core_2017": 0.48094445835823685,
+      "MAIR_DD_2016": 0.21290262940394314,
+      "MAIR_FiQA": 0.36423230345249424,
+      "MAIR_LitSearch": 0.8274232239403045,
+      "MAIR_NFCorpus": 0.3429424556048772,
+      "MAIR_Quora": 0.75935399733935,
+      "MAIR_SciDocs": 0.1031057410712429,
+      "MAIR_SciFact": 0.6999922012681405,
+      "MAIR_Touche": 0.695284926298742,
+      "MAIR_Trec-Covid": 0.7868808158845685
+    },
+    "pairs_per_second": 28.00736813549879
+  },
+  "peak_gpu_gb": 8.375391744
+}

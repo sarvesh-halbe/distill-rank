@@ -1,0 +1,65 @@
+{
+  "model": "Qwen/Qwen3-Reranker-4B",
+  "limit": 0,
+  "dl19": {
+    "questions": 43,
+    "ndcg@10": 0.7414808204408766,
+    "ci95": [
+      0.6798942010677608,
+      0.8004587029323261
+    ],
+    "gain": "linear",
+    "bm25_ndcg@10": 0.5058310024399073,
+    "relevant_passage_in_pool": 1.0,
+    "by_source": {
+      "dl19": 0.7414808204408764
+    },
+    "pairs_per_second": 40.78937457785824
+  },
+  "dl20": {
+    "questions": 54,
+    "ndcg@10": 0.6944946166864291,
+    "ci95": [
+      0.628566345957199,
+      0.7553338183361573
+    ],
+    "gain": "linear",
+    "bm25_ndcg@10": 0.4796366724252675,
+    "relevant_passage_in_pool": 1.0,
+    "by_source": {
+      "dl20": 0.6944946166864292
+    },
+    "pairs_per_second": 40.212184985525774
+  },
+  "nq": {
+    "questions": 500,
+    "ndcg@10": 0.5868343194750311,
+    "ci95": [
+      0.5508420617099162,
+      0.6221070080750347
+    ],
+    "gain": "linear",
+    "bm25_ndcg@10": 0.2987151762779607,
+    "relevant_passage_in_pool": 0.752,
+    "by_source": {
+      "nq": 0.5868343194750311
+    },
+    "pairs_per_second": 27.85258128173033
+  },
+  "hotpotqa": {
+    "questions": 500,
+    "ndcg@10": 0.7967956817430506,
+    "ci95": [
+      0.7759740471161856,
+      0.8171609789228
+    ],
+    "gain": "linear",
+    "bm25_ndcg@10": 0.6507015901011066,
+    "relevant_passage_in_pool": 0.984,
+    "by_source": {
+      "hotpotqa": 0.7967956817430506
+    },
+    "pairs_per_second": 35.00213891880961
+  },
+  "peak_gpu_gb": 9.409494016
+}

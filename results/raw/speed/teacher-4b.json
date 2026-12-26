@@ -1,0 +1,32 @@
+{
+  "model": "zeroentropy/zerank-2",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti",
+  "parameters": 4022468096,
+  "by_passages": {
+    "10": {
+      "questions": 100,
+      "p50_ms": 455.17743803793564,
+      "p95_ms": 746.0826540831476,
+      "passages_per_second": 20.422908766380523
+    },
+    "25": {
+      "questions": 100,
+      "p50_ms": 1462.8351495484821,
+      "p95_ms": 1908.6473520437721,
+      "passages_per_second": 16.899520466655325
+    },
+    "50": {
+      "questions": 100,
+      "p50_ms": 2662.1033455012366,
+      "p95_ms": 2944.6860070049297,
+      "passages_per_second": 18.913630362489215
+    },
+    "100": {
+      "questions": 100,
+      "p50_ms": 4441.9857555185445,
+      "p95_ms": 5022.896997159114,
+      "passages_per_second": 22.778537712661777
+    }
+  },
+  "peak_gpu_gb": 9.410992128
+}

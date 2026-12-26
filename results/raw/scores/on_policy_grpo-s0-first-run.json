@@ -1,0 +1,77 @@
+{
+  "model": "runs/core/on_policy_grpo-seed0/model",
+  "limit": 0,
+  "validation": {
+    "questions": 9861,
+    "ndcg@6": 0.7716231895920836,
+    "ci95": [
+      0.764123227591562,
+      0.7791574914149799
+    ],
+    "mrr@6": 0.761447452929047,
+    "ndcg@6_ties_reversed": 0.7682148065730902,
+    "questions_with_ties": 1050,
+    "by_source": {
+      "FollowIR": 0.9849359083090391,
+      "InfIR_leetcode": 0.9310052387232889,
+      "InfIR_metamath": 0.9689619661317931,
+      "InfIR_msmarco": 0.9224645148910932,
+      "InfIR_robust04": 0.8568330456086084,
+      "InfoSearch": 0.8343025766473842,
+      "InstructIR": 1.0,
+      "M-BEIR-webqa": 0.4546257620172732
+    },
+    "pairs_per_second": 253.72443814037265
+  },
+  "mair11": {
+    "questions": 869,
+    "ndcg@6": 0.9330767469977642,
+    "ci95": [
+      0.9223430103811914,
+      0.9435330760342815
+    ],
+    "mrr@6": 0.961680092059839,
+    "ndcg@6_ties_reversed": 0.9327261164152347,
+    "questions_with_ties": 242,
+    "by_source": {
+      "MAIR_ArguAna": 0.8513539992650314,
+      "MAIR_Core_2017": 0.7673187457449393,
+      "MAIR_DD_2016": 0.6367191545408517,
+      "MAIR_FiQA": 0.998159369905265,
+      "MAIR_LitSearch": 1.0,
+      "MAIR_NFCorpus": 0.9003018655213121,
+      "MAIR_Quora": 1.0,
+      "MAIR_SciDocs": 0.9771088517823746,
+      "MAIR_SciFact": 0.9819253606521631,
+      "MAIR_Touche": 0.9380372574176011,
+      "MAIR_Trec-Covid": 0.936251803460772
+    },
+    "pairs_per_second": 71.24227526803975
+  },
+  "mair11-hard": {
+    "questions": 869,
+    "ndcg@6": 0.4902589220301453,
+    "ci95": [
+      0.46248645406366906,
+      0.5171732837365052
+    ],
+    "gain": "exp",
+    "bm25_ndcg@6": 0.4644149429678323,
+    "relevant_passage_in_pool": 0.8216340621403913,
+    "by_source": {
+      "MAIR_ArguAna": 0.24454483541059718,
+      "MAIR_Core_2017": 0.46750337648357004,
+      "MAIR_DD_2016": 0.21992966571051384,
+      "MAIR_FiQA": 0.37813738733515767,
+      "MAIR_LitSearch": 0.8481164583595706,
+      "MAIR_NFCorpus": 0.3087080599611976,
+      "MAIR_Quora": 0.7683186142686658,
+      "MAIR_SciDocs": 0.10014940942816959,
+      "MAIR_SciFact": 0.687743784726402,
+      "MAIR_Touche": 0.6797131373065578,
+      "MAIR_Trec-Covid": 0.7762130750400356
+    },
+    "pairs_per_second": 81.69090579426013
+  },
+  "peak_gpu_gb": 3.563926016
+}

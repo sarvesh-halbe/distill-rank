@@ -1,0 +1,32 @@
+{
+  "model": "runs/core/offline_kd-seed0/model",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti",
+  "parameters": 1235816448,
+  "by_passages": {
+    "10": {
+      "questions": 100,
+      "p50_ms": 102.78474545339122,
+      "p95_ms": 183.1031003035605,
+      "passages_per_second": 89.72729823031437
+    },
+    "25": {
+      "questions": 100,
+      "p50_ms": 341.0422379965894,
+      "p95_ms": 479.8036112682894,
+      "passages_per_second": 71.04788574447088
+    },
+    "50": {
+      "questions": 100,
+      "p50_ms": 641.8196505401284,
+      "p95_ms": 724.2186041432433,
+      "passages_per_second": 77.85179973665508
+    },
+    "100": {
+      "questions": 100,
+      "p50_ms": 1051.9589985487983,
+      "p95_ms": 1233.302682719659,
+      "passages_per_second": 95.6426652077299
+    }
+  },
+  "peak_gpu_gb": 3.56372992
+}

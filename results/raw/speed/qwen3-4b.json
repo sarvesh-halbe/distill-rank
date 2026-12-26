@@ -1,0 +1,32 @@
+{
+  "model": "Qwen/Qwen3-Reranker-4B",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti",
+  "parameters": 4021784576,
+  "by_passages": {
+    "10": {
+      "questions": 100,
+      "p50_ms": 561.3637409987859,
+      "p95_ms": 748.9163963648025,
+      "passages_per_second": 17.495101509463343
+    },
+    "25": {
+      "questions": 100,
+      "p50_ms": 1677.7464135084301,
+      "p95_ms": 1907.7222153602634,
+      "passages_per_second": 15.225469506378339
+    },
+    "50": {
+      "questions": 100,
+      "p50_ms": 2889.251033018809,
+      "p95_ms": 3089.7396106796805,
+      "passages_per_second": 17.563351925959886
+    },
+    "100": {
+      "questions": 100,
+      "p50_ms": 4961.907129036263,
+      "p95_ms": 5453.567519970238,
+      "passages_per_second": 20.206683662375507
+    }
+  },
+  "peak_gpu_gb": 9.409494016
+}

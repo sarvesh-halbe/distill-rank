@@ -1,0 +1,32 @@
+{
+  "model": "mixedbread-ai/mxbai-rerank-large-v1",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti",
+  "parameters": 435062785,
+  "by_passages": {
+    "10": {
+      "questions": 100,
+      "p50_ms": 77.68620201386511,
+      "p95_ms": 187.27290026145056,
+      "passages_per_second": 111.08815470062015
+    },
+    "25": {
+      "questions": 100,
+      "p50_ms": 270.88001352967694,
+      "p95_ms": 471.36169655714184,
+      "passages_per_second": 85.06948867755237
+    },
+    "50": {
+      "questions": 100,
+      "p50_ms": 557.9585100640543,
+      "p95_ms": 674.006443482358,
+      "passages_per_second": 90.73856720718744
+    },
+    "100": {
+      "questions": 100,
+      "p50_ms": 842.5073865219019,
+      "p95_ms": 1056.8424934346694,
+      "passages_per_second": 120.33252448263966
+    }
+  },
+  "peak_gpu_gb": 3.269796352
+}

@@ -1,0 +1,19 @@
+{
+ "model": "1B, copied from the teacher",
+ "requests": 100,
+ "10": {
+  "p50_ms": 106.2,
+  "p95_ms": 184.3
+ },
+ "100": {
+  "p50_ms": 1055.9,
+  "p95_ms": 1239.7
+ },
+ "service_stats": {
+  "requests": 200,
+  "failed": 0,
+  "p50_ms": 474.3,
+  "p95_ms": 1231.9,
+  "passages_per_second": 94.9
+ }
+}
