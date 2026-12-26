@@ -9,7 +9,7 @@ gives better RAG answers.
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
 authors' own script agrees with ours. All four methods have been
 trained three times each, and three of them on a smaller student too. Two runs
-use the full training set. RAG and speed come next.
+use the full training set. Speed comes next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -169,6 +169,39 @@ Our trained models on the same sets, average of three seeds:
   float32 to break ties barely changes this.
 - Training adds about 0.02 on HotpotQA to the 0.4B model and little elsewhere.
 - Intervals cover the choice of questions, not training luck. The TREC sets have 43 and 54 questions.
+
+### RAG: do better rankings give better answers? (F1, 500 questions per set)
+
+Each reranker picks its top 5 passages and Qwen3-1.7B answers from them. Trained students are
+averages of three seeds. Off-policy GRPO uses float32 scores.
+
+| Passages from | Natural Questions | HotpotQA |
+| --- | --- | --- |
+| Nothing (no passages) | 0.151 | 0.192 |
+| BM25 | 0.412 | 0.413 |
+| 1B, original | 0.507 | 0.429 |
+| 1B, offline distillation | 0.524 | 0.414 |
+| 1B, on-policy GRPO | 0.527 | 0.406 |
+| 1B, off-policy GRPO | 0.477 | 0.404 |
+| 1B, SFT | 0.469 | 0.431 |
+| 1B, paper's model | 0.519 | 0.413 |
+| 0.4B, original | 0.527 | 0.399 |
+| 0.4B, offline distillation | 0.529 | 0.409 |
+| 0.4B, on-policy GRPO | 0.535 | 0.418 |
+| 0.4B, off-policy GRPO | 0.514 | 0.406 |
+| ZeRank-2, 4B (teacher) | 0.558 | 0.411 |
+| Qwen3-Reranker-4B | 0.548 | 0.432 |
+| Right passages first | 0.541 | 0.468 |
+
+![Ranking quality against answer quality](figures/rag_answers.png)
+
+- On Natural Questions, reranking clearly beats BM25. The 1B offline model gains 0.112 (0.075 to 0.151).
+- No trained student clearly beats its own original model on answers, on either set.
+- Offline distillation and on-policy GRPO are level. At 1B, SFT and off-policy GRPO are clearly worse
+  than the original model on Natural Questions.
+- On HotpotQA, no reranker we compared with BM25 clearly beats it. Right passages first does, by 0.056
+  (0.029 to 0.083), so there was room to gain.
+- Limits: one small language model, 500 questions per set, and strict word matching.
 
 ## First check: reproduce the paper's published scores
 

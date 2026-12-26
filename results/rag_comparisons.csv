@@ -1,0 +1,10 @@
+size,a,b,test,difference,ci_low,ci_high
+1b,offline_kd,bm25,nq,0.112,0.075,0.151
+1b,on_policy_grpo,offline_kd,nq,0.003,-0.016,0.021
+0.4b,on_policy_grpo,offline_kd,nq,0.005,-0.012,0.023
+1b,on_policy_grpo,off_policy_grpo,nq,0.050,0.027,0.072
+0.4b,on_policy_grpo,off_policy_grpo,nq,0.021,-0.004,0.045
+1b,sft,untrained,nq,-0.038,-0.064,-0.013
+1b,off_policy_grpo,untrained,nq,-0.030,-0.056,-0.004
+1b,teacher,offline_kd,nq,0.033,0.006,0.060
+4b,qwen3_reranker,bm25,hotpotqa,0.019,-0.011,0.049

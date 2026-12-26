@@ -1,0 +1,16 @@
+size,reranker,nq_f1,hotpotqa_f1
+,no_passages,0.151,0.192
+,bm25,0.412,0.413
+1b,untrained,0.507,0.429
+1b,offline_kd,0.524,0.414
+1b,on_policy_grpo,0.527,0.406
+1b,off_policy_grpo,0.477,0.404
+1b,sft,0.469,0.431
+1b,paper_model,0.519,0.413
+0.4b,untrained,0.527,0.399
+0.4b,offline_kd,0.529,0.409
+0.4b,on_policy_grpo,0.535,0.418
+0.4b,off_policy_grpo,0.514,0.406
+4b,teacher,0.558,0.411
+4b,qwen3_reranker,0.548,0.432
+,right_first,0.541,0.468
