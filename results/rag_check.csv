@@ -1,0 +1,4 @@
+passages,nq_f1,hotpotqa_f1
+none,0.151,0.192
+bm25,0.412,0.413
+right_first,0.541,0.468
