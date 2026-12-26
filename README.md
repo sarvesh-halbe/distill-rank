@@ -353,6 +353,8 @@ Open http://127.0.0.1:8000, enter a question and some passages, and see them ran
 how long requests take. Each request adds one line to `runs/serve/requests.jsonl` with its time and
 size, never its text. The page listens on this machine only.
 
+![The demo page ranking four passages about cooked rice](figures/demo_page.png)
+
 Tested with the 1B offline model on 200 real questions, one after another (RTX 4070 Ti):
 
 | Passages | Median wait | 95th percentile | Failed |
