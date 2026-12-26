@@ -9,7 +9,7 @@ gives better RAG answers.
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
 authors' own script agrees with ours. All four methods have been
 trained three times each, and three of them on a smaller student too. Two runs
-use the full training set. Speed comes next.
+use the full training set. Compression and serving come next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -202,6 +202,24 @@ averages of three seeds. Off-policy GRPO uses float32 scores.
 - On HotpotQA, no reranker we compared with BM25 clearly beats it. Right passages first does, by 0.056
   (0.029 to 0.083), so there was room to gain.
 - Limits: one small language model, 500 questions per set, and strict word matching.
+
+### Speed (seconds per question, one at a time, RTX 4070 Ti)
+
+100 Natural Questions queries for each number of passages, median wait.
+
+| Model | 10 passages | 25 | 50 | 100 | 95th percentile, 100 | Peak GPU memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.4B student (provisional) | 0.08 | 0.27 | 0.56 | 0.84 | 1.06 | 3.3 GB |
+| 1B student | 0.10 | 0.34 | 0.64 | 1.05 | 1.24 | 3.6 GB |
+| ZeRank-2, 4B (teacher) | 0.46 | 1.46 | 2.66 | 4.44 | 5.02 | 9.4 GB |
+| Qwen3-Reranker-4B | 0.56 | 1.68 | 2.89 | 4.96 | 5.45 | 9.4 GB |
+
+![Waiting time, and quality against waiting time](figures/speed.png)
+
+- The 1B student is about 4 times faster than its teacher and uses about 38% of the memory. On the
+  main test it scores 0.499 with offline distillation, against 0.553 for the teacher.
+- The 0.4B student is only about 1.25 times faster than the 1B. The processor was busier during its
+  run, so it will be timed again.
 
 ## First check: reproduce the paper's published scores
 
