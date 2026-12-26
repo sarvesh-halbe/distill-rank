@@ -1,0 +1,2 @@
+method,questions,seed,validation,mair11,mair11_hard
+on_policy_grpo,88755,0,0.7658,0.9405,0.4965
