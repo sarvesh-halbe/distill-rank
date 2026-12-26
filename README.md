@@ -8,8 +8,8 @@ gives better RAG answers.
 
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
 authors' own script agrees with ours. All four methods have been
-trained three times each, and three of them on a smaller student too. Full-size runs, search
-tests, RAG and speed come next.
+trained three times each, and three of them on a smaller student too. Two runs
+use the full training set. Search tests, RAG and speed come next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -81,6 +81,20 @@ with three of the four methods.
   comes from ArguAna, where the right passage argues against the question. On the other ten
   datasets the gap is -0.001 (-0.007 to 0.006). This split was made after seeing the results.
 - The two students are different designs, so size is not the only thing that differs.
+
+### More training data (1B, nDCG@6, ties averaged)
+
+| Method | Questions | Validation | MAIR-11 | Harder MAIR-11 (main test) |
+| --- | --- | --- | --- | --- |
+| On-policy GRPO | 30,000, three seeds | 0.770 | 0.934 | 0.493 |
+| On-policy GRPO | 88,755, one run | 0.766 | 0.941 | 0.497 |
+| Offline distillation | 30,000, three seeds | 0.766 | 0.943 | 0.499 |
+| Offline distillation | 88,755, one run | 0.763 | 0.946 | 0.500 |
+
+- Three times more data made no clear difference on the main test: +0.003 (-0.003 to 0.010) for
+  on-policy and +0.001 (-0.005 to 0.008) for offline distillation.
+- The two full-size models are too close to call on the main test.
+- One full-size run per method cannot show a small effect.
 
 ### Can a model rank without the question?
 
