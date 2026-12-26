@@ -21,6 +21,13 @@ gives better RAG answers.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
+## Download the models
+
+Both were trained with offline distillation, seed 0. They are shared for non-commercial research and learning.
+
+- [Llama-DistillRank-1B](https://huggingface.co/SarveshHalbe/Llama-DistillRank-1B)
+- [DistillRank-0.4B](https://huggingface.co/SarveshHalbe/DistillRank-0.4B)
+
 ## Reproducing the paper's scores (nDCG@6)
 
 | Model | Validation, paper | Validation, ours | MAIR-11, paper | MAIR-11, ours |
@@ -157,6 +164,8 @@ On-policy GRPO, seed 0, 30,000 questions. Only the number format of the stored w
 - BM25 and Qwen3-Reranker-4B match [published TREC DL scores](https://arxiv.org/abs/2610.42128)
   (0.735 and 0.690 for Qwen3) within 0.01.
 - The teacher is weaker than the original 1B on HotpotQA, where questions need two passages.
+- This table keeps tied passages in the listed order. Averaging ties changes the scores of the two
+  original students and the teacher by at most 0.001.
 
 Our trained models on the same sets, average of three seeds:
 
@@ -382,5 +391,5 @@ The datasets state no licence, so they are downloaded and not copied here.
 
 ## Licence
 
-The code in this repo is under the [MIT licence](LICENSE). The models and datasets it downloads keep
-their own terms.
+The code in this repo is under the [MIT licence](LICENSE). The two trained models have their own terms,
+listed on their pages. The models and datasets this code downloads keep theirs.
