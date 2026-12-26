@@ -297,6 +297,8 @@ test, other students and some extra experiments are left out for time.
 python scripts/serve.py --model runs/core/offline_kd-seed0/model
 ```
 
+In a second terminal, `python scripts/send_requests.py` sends it 100 real questions and times them.
+
 Open http://127.0.0.1:8000, enter a question and some passages, and see them ranked. `/stats` shows
 how long requests take. Each request adds one line to `runs/serve/requests.jsonl` with its time and
 size, never its text. The service is tested with a stand-in model so far, and has not yet run

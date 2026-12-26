@@ -55,3 +55,12 @@ def test_page_and_health(served):
     client, _ = served
     assert "DistillRank demo" in client.get("/").text
     assert client.get("/health").json() == {"status": "ok", "model": "word-count"}
+
+
+def test_send_requests_uses_real_rows_and_skips_blank_passages(served):
+    from scripts.send_requests import send
+
+    client, log = served
+    rows = [{"query": "rice", "candidates": [{"text": "rice"}, {"text": " "}, {"text": "cars"}, {"text": "tea"}]}]
+    assert len(send(client, rows, 3)) == 1
+    assert json.loads(log.read_text())["passages"] == 2
