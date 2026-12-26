@@ -1,6 +1,6 @@
 size,method,seed,scoring,dl19,dl20,nq,hotpotqa
 1b,untrained,,bf16,0.657,0.601,0.525,0.754
-1b,offline_kd,0,bf16,0.707,0.682,0.554,0.746
+1b,offline_kd,0,bf16,0.707,0.681,0.554,0.746
 1b,on_policy_grpo,0,bf16,0.673,0.603,0.552,0.750
 1b,sft,0,bf16,0.537,0.486,0.485,0.751
 1b,off_policy_grpo,0,bf16,0.468,0.416,0.403,0.676
