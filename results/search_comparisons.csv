@@ -1,0 +1,17 @@
+size,a,b,test,difference,ci_low,ci_high
+1b,on_policy_grpo,offline_kd,dl19,-0.027,-0.047,-0.008
+1b,on_policy_grpo,offline_kd,dl20,-0.063,-0.093,-0.035
+1b,on_policy_grpo,offline_kd,nq,-0.004,-0.014,0.006
+1b,on_policy_grpo,offline_kd,hotpotqa,0.001,-0.006,0.008
+0.4b,on_policy_grpo,offline_kd,dl19,0.012,-0.004,0.028
+0.4b,on_policy_grpo,offline_kd,dl20,-0.003,-0.012,0.008
+0.4b,on_policy_grpo,offline_kd,nq,0.003,-0.006,0.012
+0.4b,on_policy_grpo,offline_kd,hotpotqa,0.000,-0.007,0.007
+1b,offline_kd,untrained,dl19,0.052,0.014,0.090
+1b,offline_kd,untrained,dl20,0.078,0.047,0.108
+1b,offline_kd,untrained,nq,0.032,0.016,0.048
+1b,offline_kd,untrained,hotpotqa,-0.010,-0.022,0.002
+1b,on_policy_grpo,untrained,dl19,0.025,-0.007,0.055
+1b,on_policy_grpo,untrained,dl20,0.015,-0.015,0.045
+1b,on_policy_grpo,untrained,nq,0.028,0.012,0.044
+1b,on_policy_grpo,untrained,hotpotqa,-0.009,-0.021,0.002
