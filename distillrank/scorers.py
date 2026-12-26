@@ -1,5 +1,9 @@
 """Score (question, passage) pairs with a student or a teacher reranker."""
+from pathlib import Path
+
 import torch
+
+from distillrank.compress import FILE, load
 
 
 def length_batches(lengths, max_tokens):
@@ -45,7 +49,10 @@ class Scorer:
 
 
 class StudentScorer(Scorer):
-    """Cross-encoder with one relevance output (Nemotron 1B, MXBAI)."""
+    """Cross-encoder with one relevance output (Nemotron 1B, MXBAI).
+
+    A folder from compress_model.py loads in 8 bits.
+    """
 
     def __init__(self, name, device="cuda", dtype=torch.bfloat16, max_len=512):
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -54,8 +61,12 @@ class StudentScorer(Scorer):
         self.tok = AutoTokenizer.from_pretrained(name, trust_remote_code=True)
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
-        self.model = AutoModelForSequenceClassification.from_pretrained(
-            name, trust_remote_code=True, dtype=dtype).to(device).eval()
+        if (Path(name) / FILE).exists():
+            model = load(name, dtype)
+        else:
+            model = AutoModelForSequenceClassification.from_pretrained(
+                name, trust_remote_code=True, dtype=dtype)
+        self.model = model.to(device).eval()
 
     def encode(self, queries, docs):
         return self.tok(queries, docs, truncation=True, max_length=self.max_len)["input_ids"]
