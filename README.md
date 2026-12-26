@@ -203,6 +203,26 @@ averages of three seeds. Off-policy GRPO uses float32 scores.
   (0.029 to 0.083), so there was room to gain.
 - Limits: one small language model, 500 questions per set, and strict word matching.
 
+### Does the place of the right passage matter?
+
+304 Natural Questions queries where the teacher's top 5 holds exactly one right passage. It moves from
+place 1 to place 5, and the other four keep their order.
+
+| Right passage at | F1 | Change from place 1 (95% interval) |
+| --- | --- | --- |
+| Place 1 | 0.649 | |
+| Place 2 | 0.611 | -0.038 (-0.070 to -0.006) |
+| Place 3 | 0.595 | -0.054 (-0.089 to -0.021) |
+| Place 4 | 0.600 | -0.049 (-0.086 to -0.013) |
+| Place 5 | 0.591 | -0.058 (-0.095 to -0.022) |
+| Removed | 0.418 | -0.231 (-0.278 to -0.184) |
+
+![Change in answer quality by place](figures/rag_position.png)
+
+- Answers are clearly best when the right passage comes first. We had expected little difference.
+- Having the passage at all matters about four times more than moving it from first to fifth.
+- One small language model and one question set. A larger model may care less about the order.
+
 ### Speed (seconds per question, one at a time, RTX 4070 Ti)
 
 100 Natural Questions queries for each number of passages, median wait.
@@ -276,8 +296,9 @@ python scripts/score_model.py --kind student --model runs/core/offline_kd-seed0/
 # Compare two models question by question
 python scripts/compare_models.py --a on_policy_grpo-s0 --b offline_kd-s0
 
-# RAG answers, and speed
+# RAG answers, the passage-position test (needs the teacher's scores), and speed
 python scripts/rag_answer.py --llm Qwen/Qwen3-1.7B --rerankers offline_kd-s0
+python scripts/rag_position.py --llm Qwen/Qwen3-1.7B --scores-of zerank-2-doc
 python scripts/measure_speed.py --kind student --model runs/core/offline_kd-seed0/model --name 1b
 ```
 
