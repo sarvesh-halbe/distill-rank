@@ -82,3 +82,15 @@ def test_right_passage_moves_and_the_others_keep_their_order():
     assert kept == rows[:1]
     assert [picks[f"place_{p}"][0] for p in (1, 2, 3)] == [[1, 0, 2], [0, 1, 2], [0, 2, 1]]
     assert picks["removed"] == [[0, 2]]
+
+
+def test_average_rag_over_seeds():
+    from scripts.average_rag import compare
+
+    rows = [{"gold": ["Paris"], "s0": "Paris", "s1": "Lyon", "bm25": "Lyon"},
+            {"gold": ["Jane Austen"], "s0": "Jane Austen", "s1": "Jane Austen", "bm25": "Emma"}]
+    got = compare(rows, ["s0", "s1"], ["bm25"])["exact_match"]
+    assert got["a_seeds"] == [1.0, 0.5]
+    assert got["a"] == got["a_minus_b"] == 0.75
+    with pytest.raises(SystemExit):
+        compare(rows, ["s9"], ["bm25"])
