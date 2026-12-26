@@ -379,3 +379,8 @@ The method, data and released model come from the paper's authors. Their code is
 [here](https://github.com/vigneshprabhakar1998/emnlp-2026-artifact-release).
 The metric and pool rules in this repo follow it, so scores can be compared.
 The datasets state no licence, so they are downloaded and not copied here.
+
+## Licence
+
+The code in this repo is under the [MIT licence](LICENSE). The models and datasets it downloads keep
+their own terms.
