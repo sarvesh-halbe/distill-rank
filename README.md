@@ -9,7 +9,7 @@ gives better RAG answers.
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
 authors' own script agrees with ours. All four methods have been
 trained three times each, and three of them on a smaller student too. Two runs
-use the full training set. Compression and serving come next.
+use the full training set. Serving comes next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -209,7 +209,7 @@ averages of three seeds. Off-policy GRPO uses float32 scores.
 
 | Model | 10 passages | 25 | 50 | 100 | 95th percentile, 100 | Peak GPU memory |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.4B student (provisional) | 0.08 | 0.27 | 0.56 | 0.84 | 1.06 | 3.3 GB |
+| 0.4B student | 0.08 | 0.27 | 0.56 | 0.84 | 1.06 | 3.3 GB |
 | 1B student | 0.10 | 0.34 | 0.64 | 1.05 | 1.24 | 3.6 GB |
 | ZeRank-2, 4B (teacher) | 0.46 | 1.46 | 2.66 | 4.44 | 5.02 | 9.4 GB |
 | Qwen3-Reranker-4B | 0.56 | 1.68 | 2.89 | 4.96 | 5.45 | 9.4 GB |
@@ -218,8 +218,28 @@ averages of three seeds. Off-policy GRPO uses float32 scores.
 
 - The 1B student is about 4 times faster than its teacher and uses about 38% of the memory. On the
   main test it scores 0.499 with offline distillation, against 0.551 for the teacher (ties averaged).
-- The 0.4B student is only about 1.25 times faster than the 1B. The processor was busier during its
-  run, so it will be timed again.
+- The 0.4B student is only about 1.25 times faster than the 1B. The two have different designs. A
+  second timing gave the same result.
+
+### Compression: 8-bit copies of the students
+
+| Model (offline distillation, seed 0) | File | Peak GPU memory | 10 passages | 100 passages | Main test |
+| --- | --- | --- | --- | --- | --- |
+| 1B | 2.47 GB | 3.56 GB | 0.103 s | 1.052 s | 0.4945 |
+| 1B, 8-bit | 1.24 GB | 2.33 GB | 0.120 s | 1.086 s | 0.4961 |
+| 0.4B | 0.87 GB | 3.27 GB | 0.078 s | 0.838 s | 0.4917 |
+| 0.4B, 8-bit | 0.44 GB | 2.84 GB | 0.082 s | 0.851 s | 0.4906 |
+
+![Change in score after compression](figures/compressed.png)
+
+- The copies are half the size and change no score by more than 0.002 on seven tests.
+- The rule, set before the results, was "no clear loss if the interval includes 0". The 1B passes on
+  all seven tests. The 0.4B passes on six and loses 0.0012 (0.0001 to 0.0025) on TREC DL 2019.
+- They save GPU memory but not time, because the weights are turned back into 16 bits for the maths.
+- One trained model per size.
+
+Make a copy with `python scripts/compress_model.py --model MODEL --out FOLDER`. It works with every
+script here that loads a student.
 
 ## First check: reproduce the paper's published scores
 
