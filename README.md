@@ -6,14 +6,22 @@ teacher, than by copying the teacher? This project tests that claim from
 (Prabhakar, Pan and Ankisettipalli, 2026), then checks whether better ranking
 gives better RAG answers.
 
-Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
-authors' own script agrees with ours. All four methods have been
-trained three times each, and three of them on a smaller student too. Two runs
-use the full training set. Serving comes next.
+## In short
+
+- **The claim holds in part.** Learning from its own rankings (on-policy GRPO) beats learning from the
+  teacher's rankings (off-policy GRPO) on the main test and in search, at two student sizes. It never
+  clearly beats simply copying the teacher's scores (offline distillation) in those tests or in RAG.
+- **A small student is much faster.** The 1B ranks 100 passages in 1.05 seconds, against 4.44 for its
+  4B teacher, with 38% of the memory. It scores 0.499 on the main test, against 0.551.
+- **Better ranking does not always mean better answers.** Reranking clearly helps RAG on Natural
+  Questions but not on HotpotQA, and our training did not clearly improve answers.
+- **Half the size, about the same ranking.** 8-bit copies change no score by more than 0.002.
+- **Not everything reproduces.** The paper's validation scores for its 1B models do. Its MAIR-11 scores do not, and
+  the authors' own script agrees with ours.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
-## Results so far (nDCG@6)
+## Reproducing the paper's scores (nDCG@6)
 
 | Model | Validation, paper | Validation, ours | MAIR-11, paper | MAIR-11, ours |
 | --- | --- | --- | --- | --- |
@@ -342,8 +350,17 @@ In a second terminal, `python scripts/send_requests.py` sends it 100 real questi
 
 Open http://127.0.0.1:8000, enter a question and some passages, and see them ranked. `/stats` shows
 how long requests take. Each request adds one line to `runs/serve/requests.jsonl` with its time and
-size, never its text. The service is tested with a stand-in model so far, and has not yet run
-with a trained one.
+size, never its text. The page listens on this machine only.
+
+Tested with the 1B offline model on 200 real questions, one after another (RTX 4070 Ti):
+
+| Passages | Median wait | 95th percentile | Failed |
+| --- | --- | --- | --- |
+| 10 | 0.106 s | 0.184 s | 0 of 100 |
+| 100 | 1.056 s | 1.240 s | 0 of 100 |
+
+The service adds under 1% to the model's own time at 100 passages. It has not been tested with many
+users at once.
 
 ## Credit
 
