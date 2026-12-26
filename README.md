@@ -216,6 +216,63 @@ python scripts/compare_known.py
 python scripts/probe_training.py
 ```
 
+## Run each experiment
+
+Each step has one command. Run them from the repo folder, on a machine with a 12 GB GPU.
+
+```bash
+# Teacher scores for the 30,000 training questions (leave out --first-only for all 88,755)
+python scripts/score_teacher.py --truncation doc --first-only --output runs/teacher/train-doc.jsonl
+
+# Train one method with one seed: sft, offline_kd, off_policy_grpo or on_policy_grpo
+python scripts/train.py --method offline_kd --seed 0 \
+  --teacher-scores runs/teacher/train-doc.jsonl --out runs/core/offline_kd-seed0
+
+# Search data. It runs in its own environment, from requirements-search.txt
+python scripts/prepare_top100.py
+
+# Score a trained model on every test
+python scripts/score_model.py --kind student --model runs/core/offline_kd-seed0/model \
+  --name offline_kd-s0 --sets validation mair11 mair11-hard dl19 dl20 nq hotpotqa
+
+# Compare two models question by question
+python scripts/compare_models.py --a on_policy_grpo-s0 --b offline_kd-s0
+
+# RAG answers, and speed
+python scripts/rag_answer.py --llm Qwen/Qwen3-1.7B --rerankers offline_kd-s0
+python scripts/measure_speed.py --kind student --model runs/core/offline_kd-seed0/model --name 1b
+```
+
+- 0.4B student: add `--model mixedbread-ai/mxbai-rerank-large-v1` to `train.py`.
+- Full-size runs: add `--questions 0` to `train.py`.
+- Hidden question: add `--hide-question` to `score_model.py`, with a new name.
+- Finer scores: add `--dtype fp32` to `score_model.py`, with a new name.
+- Figures: every `scripts/plot_*.py` draws from `results/` alone.
+
+## What differs from the paper
+
+| Item | Paper | Here |
+| --- | --- | --- |
+| Teacher | ZeRank-2, improved first with an LLM judge | public ZeRank-2, because the improved one is not released |
+| Training questions | 88,755 | 30,000 with the same mix of sources, plus two full-size runs |
+| Passes over the data | 3 in the paper, 1 in its code | 1 |
+| Seeds | mostly 1 | 3 |
+| Stored weights | bf16 | full precision, with bf16 as a check |
+| Long texts for the teacher | the finished prompt is cut | the passage is shortened |
+| SFT, offline and off-policy code | not released | our own versions |
+| Main test | MAIR-11 | a harder MAIR-11, with the released one beside it |
+
+The paper's headline result needs its improved teacher, so it is not reproduced here. Its MAIR-Full
+test, other students and some extra experiments are left out for time.
+
+## What did not work
+
+- On-policy GRPO never clearly beat offline distillation, on the main test, in search or in RAG.
+- Three times more training data gave no clear gain on the main test.
+- Training did not clearly improve RAG answers over the original models.
+- SFT looked best on validation, partly through a shortcut, and ended below the original 1B on the main test.
+- The paper's MAIR-11 scores could not be reproduced, even with the authors' own script.
+
 ## Try it
 
 ```bash
