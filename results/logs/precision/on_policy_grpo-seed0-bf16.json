@@ -1,0 +1,20 @@
+{
+  "method": "on_policy_grpo",
+  "seed": 0,
+  "model": "nvidia/llama-nemotron-rerank-1b-v2",
+  "train": "data/train-val-set/train.jsonl",
+  "teacher_scores": "runs/teacher/train-doc.jsonl",
+  "questions": 30000,
+  "batch": 64,
+  "lr": 2e-06,
+  "precision": "bf16",
+  "micro_pairs": 21,
+  "checkpoint_above": 2048,
+  "device": "cuda",
+  "out": "runs/precision/on_policy_grpo-seed0-bf16",
+  "steps": 469,
+  "minutes": 125.49902894496918,
+  "pairs_per_second": 29.77167788708944,
+  "share_of_bf16_weights_changed": 0.020030006106537917,
+  "peak_gpu_gb": 8.867079168
+}

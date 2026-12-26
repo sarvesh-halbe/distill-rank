@@ -1,0 +1,22 @@
+{
+  "method": "off_policy_grpo",
+  "seed": 0,
+  "model": "mixedbread-ai/mxbai-rerank-large-v1",
+  "train": "data/train-val-set/train.jsonl",
+  "teacher_scores": "runs/teacher/train-doc.jsonl",
+  "questions": 30000,
+  "batch": 64,
+  "lr": 2e-06,
+  "precision": "full",
+  "micro_pairs": 21,
+  "micro_tokens": 10752,
+  "checkpoint_above": 2048,
+  "device": "cuda",
+  "out": "runs/core-0.4b/off_policy_grpo-seed0",
+  "steps": 469,
+  "minutes": 51.16630378166835,
+  "pairs_per_second": 73.02299344211434,
+  "share_of_tokens_padding": 0.24877429472791468,
+  "share_of_bf16_weights_changed": 0.2941294024953203,
+  "peak_gpu_gb": 6.74636544
+}
