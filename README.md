@@ -9,7 +9,7 @@ gives better RAG answers.
 Status: the paper's validation scores are reproduced. Its MAIR-11 scores are not, and the
 authors' own script agrees with ours. All four methods have been
 trained three times each, and three of them on a smaller student too. Two runs
-use the full training set. Search tests, RAG and speed come next.
+use the full training set. RAG and speed come next.
 
 ![Paper and our scores](figures/day1_paper_vs_ours.png)
 
@@ -148,7 +148,27 @@ On-policy GRPO, seed 0, 30,000 questions. Only the number format of the stored w
 - BM25 and Qwen3-Reranker-4B match [published TREC DL scores](https://arxiv.org/abs/2610.42128)
   (0.735 and 0.690 for Qwen3) within 0.01.
 - The teacher is weaker than the original 1B on HotpotQA, where questions need two passages.
-- Our trained models have not been scored on these sets yet.
+
+Our trained models on the same sets, average of three seeds:
+
+| Model | TREC DL 2019 | TREC DL 2020 | Natural Questions | HotpotQA |
+| --- | --- | --- | --- | --- |
+| 1B, offline distillation | 0.709 | 0.679 | 0.557 | 0.744 |
+| 1B, on-policy GRPO | 0.682 | 0.616 | 0.553 | 0.745 |
+| 1B, SFT | 0.556 | 0.497 | 0.481 | 0.752 |
+| 1B, off-policy GRPO (float32 scores) | 0.448 | 0.416 | 0.398 | 0.663 |
+| 0.4B, offline distillation | 0.712 | 0.701 | 0.552 | 0.743 |
+| 0.4B, on-policy GRPO | 0.724 | 0.699 | 0.555 | 0.743 |
+| 0.4B, off-policy GRPO (float32 scores) | 0.695 | 0.655 | 0.472 | 0.667 |
+
+![Search scores for both sizes](figures/search_three_seeds.png)
+
+- At 1B, offline distillation is clearly ahead of on-policy GRPO on both TREC sets, by 0.027 and
+  0.063. The other two sets, and all four at 0.4B, are too close to call.
+- On-policy GRPO clearly beats off-policy GRPO on every set at both sizes. Scoring off-policy in
+  float32 to break ties barely changes this.
+- Training adds about 0.02 on HotpotQA to the 0.4B model and little elsewhere.
+- Intervals cover the choice of questions, not training luck. The TREC sets have 43 and 54 questions.
 
 ## First check: reproduce the paper's published scores
 

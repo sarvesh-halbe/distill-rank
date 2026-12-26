@@ -8,3 +8,5 @@ size,method,scoring,dl19,dl20,nq,hotpotqa
 0.4b,offline_kd,bf16,0.712,0.701,0.552,0.743
 0.4b,on_policy_grpo,bf16,0.724,0.699,0.555,0.743
 0.4b,off_policy_grpo,bf16,0.696,0.653,0.471,0.667
+1b,off_policy_grpo,fp32,0.448,0.416,0.398,0.663
+0.4b,off_policy_grpo,fp32,0.695,0.655,0.472,0.667
