@@ -69,3 +69,16 @@ def test_whole_run_with_a_saved_reranker(tmp_path, monkeypatch):
     report = json.loads((tmp_path / "out/report.nq.json").read_text())["conditions"]
     assert report["best"]["contains"]["mean"] == 1.0
     assert report["bm25"]["contains"]["mean"] == 0.5
+
+
+def test_right_passage_moves_and_the_others_keep_their_order():
+    from scripts.rag_position import place_conditions
+
+    def row(labels):
+        return {"candidates": [{"label": x} for x in labels]}
+
+    rows = [row([0, 1, 0, 0]), row([1, 1, 0, 0]), row([0, 0, 0, 1])]
+    kept, picks = place_conditions(rows, [[4, 3, 2, 1]] * 3, k=3)
+    assert kept == rows[:1]
+    assert [picks[f"place_{p}"][0] for p in (1, 2, 3)] == [[1, 0, 2], [0, 1, 2], [0, 2, 1]]
+    assert picks["removed"] == [[0, 2]]
