@@ -305,8 +305,11 @@ python scripts/score_model.py --kind student --model runs/core/offline_kd-seed0/
 # Compare two models question by question
 python scripts/compare_models.py --a on_policy_grpo-s0 --b offline_kd-s0
 
-# RAG answers, the passage-position test (needs the teacher's scores), and speed
-python scripts/rag_answer.py --llm Qwen/Qwen3-1.7B --rerankers offline_kd-s0
+# RAG answers. Then average several seeds and compare them with BM25
+python scripts/rag_answer.py --llm Qwen/Qwen3-1.7B --rerankers offline_kd-s0 offline_kd-s1 offline_kd-s2
+python scripts/average_rag.py --a offline_kd-s0 offline_kd-s1 offline_kd-s2 --b bm25
+
+# The passage-position test (needs the teacher's scores), and speed
 python scripts/rag_position.py --llm Qwen/Qwen3-1.7B --scores-of zerank-2-doc
 python scripts/measure_speed.py --kind student --model runs/core/offline_kd-seed0/model --name 1b
 ```
@@ -316,6 +319,11 @@ python scripts/measure_speed.py --kind student --model runs/core/offline_kd-seed
 - Hidden question: add `--hide-question` to `score_model.py`, with a new name.
 - Finer scores: add `--dtype fp32` to `score_model.py`, with a new name.
 - Figures: every `scripts/plot_*.py` draws from `results/` alone.
+- Raw files: `results/raw/` holds each model's full report, and `results/logs/` the training log and
+  settings of each run. They hold numbers and settings, no dataset text. In the names, `-full` means
+  weights stored in full precision, `-all` means trained on all 88,755 questions and `-v2` is the
+  main seed 0 run of on-policy GRPO. `parameters` is too low for the 8-bit copies, because their
+  compressed weights are not counted.
 
 ## What differs from the paper
 
