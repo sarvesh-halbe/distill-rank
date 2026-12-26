@@ -217,7 +217,7 @@ averages of three seeds. Off-policy GRPO uses float32 scores.
 ![Waiting time, and quality against waiting time](figures/speed.png)
 
 - The 1B student is about 4 times faster than its teacher and uses about 38% of the memory. On the
-  main test it scores 0.499 with offline distillation, against 0.553 for the teacher.
+  main test it scores 0.499 with offline distillation, against 0.551 for the teacher (ties averaged).
 - The 0.4B student is only about 1.25 times faster than the 1B. The processor was busier during its
   run, so it will be timed again.
 

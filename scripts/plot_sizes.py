@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BLUE, INK, GREY = "#257de0", "#191919", "#666666"
 METHODS = [("offline_kd", "Offline distillation"), ("on_policy_grpo", "On-policy GRPO"),
            ("off_policy_grpo", "Off-policy GRPO")]
-BM25, TEACHER = 0.464, 0.552
+BM25, TEACHER = 0.464, 0.551
 
 
 def read(name):

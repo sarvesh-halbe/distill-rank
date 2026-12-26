@@ -21,9 +21,9 @@ def read(name):
 
 def main():
     speed = {r["model"]: r for r in read("speed.csv")}
-    teacher = {r["test"]: r for r in read("search_baselines.csv") if r["model"] == "zerank-2-doc"}
-    # Main test, offline distillation averaged over three seeds.
-    quality = {"teacher": float(teacher["mair11-hard"]["score"])}
+    # Main test with ties averaged. Students use offline distillation, averaged over three seeds.
+    quality = {"teacher": next(float(r["mair11_hard_averaged"]) for r in read("ties_seed0.csv")
+                               if r["model"] == "zerank-2-doc")}
     for model, name in (("1b", "methods_seeds.csv"), ("0.4b", "student_0.4b.csv")):
         scores = [float(r["mair11_hard"]) for r in read(name) if r["method"] == "offline_kd"]
         quality[model] = sum(scores) / len(scores)
